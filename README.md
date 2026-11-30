@@ -1,34 +1,36 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# subterra-tool
 
-## Getting Started
+Single-tenant caving club database tool. One Next.js deploy per club, one MongoDB database per deploy. Version 2.x rewrite.
 
-First, run the development server:
+## Setup
 
 ```bash
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+App Router lives in `src/app`. Open [http://localhost:3000](http://localhost:3000).
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+```bash
+npm run lint          # ESLint
+npm run lint:fix
+npm run format        # Prettier + Tailwind class sort
+npm run format:check
+npm run typecheck     # tsc --noEmit
+npm test              # Vitest (jsdom)
+npm run test:watch
+npm run test:coverage
+npm run check         # lint + format:check + typecheck + test
+```
 
-## Learn More
+Package manager: **npm** only (not yarn, pnpm, or bun).
 
-To learn more about Next.js, take a look at the following resources:
+Data, auth, and domain models are added per phase. Copy `.env.example` to `.env.local` when those variables exist.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Deploy
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+Vercel, one project per club. Preview: skill `deploy-to-vercel` or a git-connected preview. Production: the linked git branch.
 
-## Deploy on Vercel
+## Agents
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Cursor harness: `.cursor/`. Product rules: `.cursor/rules/project-rules.mdc`. OpenSpec only when asked.

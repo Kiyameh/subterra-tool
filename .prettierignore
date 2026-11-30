@@ -1,0 +1,12 @@
+.next
+out
+build
+coverage
+node_modules
+package-lock.json
+skills-lock.json
+.agents
+.cursor
+openspec
+*.tsbuildinfo
+next-env.d.ts
