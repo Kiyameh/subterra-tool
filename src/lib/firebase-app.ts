@@ -1,0 +1,21 @@
+import { getApp, getApps, initializeApp, type FirebaseApp } from "firebase/app";
+import { getAuth, type Auth } from "firebase/auth";
+
+import { getFirebaseWebEnv } from "./firebase-env";
+
+function getFirebaseApp(): FirebaseApp {
+  const env = getFirebaseWebEnv();
+
+  if (getApps().length > 0) return getApp();
+
+  return initializeApp({
+    apiKey: env.apiKey,
+    authDomain: env.authDomain,
+    projectId: env.projectId,
+    appId: env.appId,
+  });
+}
+
+export function getFirebaseAuth(): Auth {
+  return getAuth(getFirebaseApp());
+}
