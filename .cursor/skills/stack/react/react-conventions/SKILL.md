@@ -15,7 +15,8 @@ Prioridad: `.cursor/rules/project-rules.mdc` y `style-guide.mdc` > esta skill.
 
 - **Datos:** Server Components / Server Actions. No `useEffect` + `fetch("/api/...")` para datos del club.
 - **Estilos:** Tailwind + tokens de `globals.css`. No CSS Modules.
-- **Iconos:** Tabler. Un componente por archivo está bien; no hace falta un folder por componente si el archivo es pequeño.
+- **Iconos:** Tabler.
+- **Componentes custom:** un archivo por componente, **siempre** en su carpeta (`src/components/site-header/SiteHeader.tsx`). JSDoc breve en castellano con `@description` (para qué o dónde se usa). shadcn: `src/components/ui/` sin carpeta extra por primitiva.
 - **Auth, Mongo, Zod, dominio:** progresivo. No inventar capas que aún no existen.
 
 ## Trigger
@@ -51,7 +52,7 @@ Usar cuando se va a escribir o editar codigo React: componentes, hooks, estado, 
 
 - Priorizar composiciones con `children` antes que prop-drilling
 - TypeScript por defecto en componentes, hooks y contratos de datos.
-- Un componente por archivo y un folder por componente por defecto.
+- Un componente por archivo y **siempre** un folder por componente custom (`kebab-name/PascalName.tsx`). JSDoc breve en castellano con `@description` en el export.
 - Usar guard clauses para reducir anidacion y simplificar ramas.
 - Mantener responsabilidades pequenas: componente, hook y contexto por dominio.
 - Estandarizar naming: `Props`, `handleX`, `onX`, `[value, setValue]`.

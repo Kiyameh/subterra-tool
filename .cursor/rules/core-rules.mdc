@@ -32,6 +32,6 @@ Context for the project lives in the `.cursor/context` folder.
 
 - **Conciseness:** Provide direct, code-focused answers. Omit long introductions, apologies, or step-by-step explanations unless explicitly requested.
 
-- **Language Boundaries:** All source code (variable names, functions, classes, code comments, and commit messages) MUST be written in **English**. Chat responses and explanations MUST be in **Spanish**.
+- **Language Boundaries:** All source code (variable names, functions, classes, implementation comments, and commit messages) MUST be written in **English**. Chat responses and explanations MUST be in **Spanish**. **Exception:** JSDoc `@description` on custom React components is in **Spanish**.
 
 - **Context Awareness:** If requirements are ambiguous or context is missing, STOP and ask clarifying questions. Do not invent implementations or guess business logic.

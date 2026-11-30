@@ -54,7 +54,10 @@ description: Base architecture and core conventions of the project. Acts as the 
 ### Code architecture
 
 - Greenfield. Reimplement features; do not port v1 files.
-- Current tree: `src/app` (App Router), `src/components/ui` (shadcn), `src/lib` (utils and, later, actions). Do not add empty domain folders “for later”.
+- Current tree: `src/app` (App Router), `src/components` (app chrome and, later, feature UI), `src/components/ui` (shadcn), `src/lib` (utils and, later, actions). Do not add empty domain folders “for later”.
+- **Custom React components** always live in their own folder: `src/components/<kebab-name>/<PascalName>.tsx` (e.g. `site-header/SiteHeader.tsx`). One exported component per folder. Colocate `*.test.tsx` in that folder. Do **not** leave a component as a lone file under `src/components/`.
+- **shadcn** primitives stay in `src/components/ui/` as the CLI generates them. Do not wrap each `ui/*` file in its own folder.
+- Each exported custom component (and other exports from that folder that callers need to understand) has a **short JSDoc in Spanish** with `@description`: what it is for, or where it is used. No `@param`/`@returns` noise and no restating the implementation.
 - **Domain is defined progressively.** Do not invent schemas, collections, or a full cave/system/exploration model. Implement only what the current task asks; if the model is unspecified, ask.
 - One database per deployment (when persistence exists). Queries must not scope by platform-wide instance/group collections.
 - When authz exists: users authorized in **this** database may query/edit according to their local role. Users absent from this database must not access club data. Until that layer exists, do not fake membership checks.

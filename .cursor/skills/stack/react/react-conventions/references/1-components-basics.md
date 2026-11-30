@@ -17,7 +17,7 @@
 - Recibir props con destructuring en la firma.
 - Priorizar `export default`.
 - Un componente por archivo por defecto.
-- Un folder por componente por defecto (`ComponentName/ComponentName.tsx`).
+- Un folder por componente custom (`site-header/SiteHeader.tsx`). JSDoc breve en castellano con `@description` en el export.
 - Preferir clausulas de guarda para cortar pronto.
 - Evitar `{}` o `()` en `if` y `return` de una sola linea.
 

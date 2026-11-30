@@ -4,8 +4,10 @@
 
 App Router bajo `src/app`. Utilidades en `src/lib`. Componentes shadcn en `src/components/ui`. El dominio y las capas de datos **se irán creando por fase**; no inventes `features/auth` o un árbol de colecciones Mongo.
 
-- Un componente por archivo. Un folder por componente solo si hay test/u otros archivos colocalizados.
-- Tests colocalizados: `*.test.ts` / `*.test.tsx`.
+- Un componente custom por archivo **y** por carpeta: `src/components/<kebab-name>/<PascalName>.tsx`.
+- Tests colocalizados en esa carpeta: `PascalName.test.tsx`.
+- JSDoc breve en castellano con `@description` en el export del componente (propósito o lugar de uso).
+- shadcn en `src/components/ui/` (layout del CLI; no una carpeta por primitiva).
 - No CSS Modules junto al componente.
 
 ## Cuando usar
@@ -27,6 +29,11 @@ src/
     page.tsx
     globals.css
   components/
+    app-shell/
+      AppShell.tsx
+      AppShell.test.tsx
+    site-header/
+      SiteHeader.tsx
     ui/
   lib/
     utils.ts

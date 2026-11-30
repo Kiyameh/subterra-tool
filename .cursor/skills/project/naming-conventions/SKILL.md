@@ -10,7 +10,7 @@ metadata:
 
 ## This repo (subterra-tool)
 
-Código (archivos, variables, funciones, componentes, commits): **inglés**. Chat: español. Next.js App Router, no Astro.
+Código (archivos, variables, funciones, componentes, commits): **inglés**. Chat: español. JSDoc `@description` de componentes custom: **castellano**. Next.js App Router, no Astro.
 
 ## Trigger
 
@@ -32,15 +32,16 @@ Usar cuando se crean ficheros, variables, componentes, URLs o cualquier elemento
 - id en html `id="my-id"`
 - urls `/my-profile`
 - segmentos de App Router `src/app/cave-list/page.tsx`
-- directorios `components` _(evitar nombres compuestos innecesarios)_
+- directorios `components`, `site-header` _(carpeta del componente en kebab-case)_
 - archivos no-componente `.ts` `date-format.ts`
 
 ## PascalCase
 
-- Componentes React `Button.tsx`
+- Componentes React: archivo `SiteHeader.tsx` **dentro** de `src/components/site-header/`. Un componente custom = una carpeta. shadcn sigue en `src/components/ui/` (CLI).
 
 ## Tests
 
 - Mismo nombre que el archivo cubierto, sufijo `.test.ts` / `.test.tsx`, **junto al código**.
 - Ejemplo: `src/lib/utils.ts` → `src/lib/utils.test.ts`.
+- Ejemplo componente: `src/components/app-shell/AppShell.tsx` → `src/components/app-shell/AppShell.test.tsx`.
 - No uses `_mypage.test.ts` ni una carpeta `app/pages`.

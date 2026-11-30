@@ -13,6 +13,8 @@ metadata:
 
 Next.js + React, `strict: true`. No hay Astro. Datos del club: funciones de servidor / Server Actions, no `fetch("/api/...")` en los ejemplos de Result.
 
+Componentes custom: carpeta propia + **JSDoc breve en castellano** con `@description` (qué son o dónde se usan). Sin `@param`/`@returns` de relleno. Comentarios de implementación: no (y en inglés si los hay).
+
 ## Trigger
 
 Usar cuando se va a escribir o editar código TypeScript: componentes, hooks, servicios, utils.
