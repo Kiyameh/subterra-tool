@@ -1,7 +1,3 @@
 export default function Home() {
-  return (
-    <main>
-      <div>Hello world!</div>
-    </main>
-  );
+  return <h1 className="text-xl font-semibold tracking-tight">Inicio</h1>;
 }
