@@ -25,7 +25,14 @@ npm run check         # lint + format:check + typecheck + test
 
 Package manager: **npm** only (not yarn, pnpm, or bun).
 
-Data, auth, and domain models are added per phase. Copy `.env.example` to `.env.local` when those variables exist.
+Copy `.env.example` to `.env.local` and fill MongoDB (and later Firebase) there. Never commit `.env.local`.
+
+### MongoDB
+
+- `MONGODB_URI`: Atlas SRV connection string (`mongodb+srv://…`). Server-only; never `NEXT_PUBLIC_`.
+- `MONGODB_DB`: database name for **this** deploy (local/dev often `desarrollo`). Isolation is the database name, not query filters.
+
+On Inicio, **Comprobar conexión** pings that database and shows its name. Automated tests do not call Atlas.
 
 ## Deploy
 

@@ -10,5 +10,8 @@ describe("Home", () => {
     expect(
       screen.getByRole("heading", { level: 1, name: "Inicio" }),
     ).toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: "Comprobar conexión" }),
+    ).toBeInTheDocument();
   });
 });
