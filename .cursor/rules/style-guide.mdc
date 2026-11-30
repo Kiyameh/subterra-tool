@@ -1,0 +1,136 @@
+---
+alwaysApply: true
+version: 2
+description: Project-specific styling guidelines, design tokens, and UI patterns. Acts as the visual source of truth for interface work.
+---
+
+# Style Guide
+
+**Primary instruction for the AI:** This file contains the project's visual and UI decisions. You must strictly follow these guidelines when generating or refactoring interface code. **Completely ignore sections or blocks that are empty or undeveloped.**
+
+**Source of truth for tokens in code:** `src/app/globals.css` (shadcn Nova, oklch) and `components.json` (`radix-nova`, `iconLibrary: tabler`). Do not invent a second token system. Do not paste the HSL table below into those oklch variables until a dedicated theme task says so. The HSL table is **deferred brand intent** from v1, not current CSS.
+
+## 1. Foundations
+
+### Brand and visual direction
+
+- Tool for underground exploration: dark, cartographic, utilitarian. Not a marketing site.
+- Default appearance is **dark**. Light theme tokens exist for completeness.
+- Full-viewport atmosphere in v1: fixed cover gradient `from-[#11366F] via-[#132034] to-[#000000]`. Keep that family (deep navy → black) for page chrome if a background is needed; content surfaces use shadcn `background` / `card`.
+
+### Color
+
+**Do not apply this table until a theme task asks for it.** Live tokens are oklch in `src/app/globals.css`.
+
+Deferred brand intent (v1 HSL channels):
+
+| Token | Light | Dark | Role |
+| --- | --- | --- | --- |
+| `--background` | `0 0% 100%` | `216 46% 14%` | App canvas |
+| `--foreground` | `240 10% 3.9%` | `215 8.2% 97.2%` | Primary text |
+| `--card` / `--popover` | `0 0% 100%` | `215 48.6% 5.72%` | Raised surfaces |
+| `--muted` | `240 4.8% 95.9%` | `215 41% 13.2%` | Subtle fills |
+| `--muted-foreground` | `240 3.8% 46.1%` | `215 8.2% 54.4%` | Secondary text |
+| `--primary` | `346.8 77.2% 49.8%` | same | Brand / main actions (rose-red) |
+| `--primary-foreground` | `355.7 100% 97.3%` | same | Text on primary |
+| `--secondary` / `--accent` | light gray / `240 4.8% 95.9%` | dark navy fills | Secondary actions |
+| `--border` / `--input` | `240 5.9% 90%` | `215 41% 13.2%` | Lines and fields |
+| `--ring` | `346.8 77.2% 49.8%` | same | Focus ring (matches primary) |
+
+Domain accents (not generic shadcn; keep if the UI distinguishes roles):
+
+| Token | HSL | Use |
+| --- | --- | --- |
+| `--emphasis` | `216.4 66.8% 51.6%` | Links / highlighted info (blue) |
+| `--editor` | `172.5 66% 50.4%` | Editor role |
+| `--admin` | `270.7 91% 65.1%` | Admin role |
+| `--staff` | `75 67% 45%` | Staff role |
+
+Status (foreground = hue, background = tinted surface in dark):
+
+| Token | Foreground | Dark surface |
+| --- | --- | --- |
+| `--destructive` | `17.5 88.3% 40.4%` | `13 81.1% 14.5%` |
+| `--warning` | `43.3 96.4% 56.3%` | `26 83.3% 14.1%` |
+| `--info` | `198.4 93.2% 59.6%` | `204 80.2% 15.9%` |
+| `--success` | `83.7 80.5% 44.3%` | `89.3 80.4% 10%` |
+
+shadcn is initialized (Radix + Nova, CSS variables, Tailwind v4). Icons: **Tabler**, not Lucide. CLI: `npx shadcn@latest`. `cn` lives in `src/lib/utils.ts` as `export { cn } from "cn"` — do not replace it with a hand-rolled `clsx` + `tailwind-merge`.
+
+### Typography
+
+- UI language: **Spanish**. `html lang="es"`.
+- Body: Geist via `layout.tsx` (`--font-sans`), which is the Nova default. Do not switch fonts unless asked. Do not copy ad-hoc `Arial, Helvetica` from v1.
+
+### Spacing and sizing
+
+- Use Tailwind / shadcn spacing scale. No parallel spacing tokens.
+- Radius follows `--radius` in `globals.css` (Nova default, currently `0.625rem`). Do not change it to match the v1 0.5rem unless asked.
+
+### Elevation and surfaces
+
+- Cards, popovers, sidebar: shadcn `card`, `popover`, `sidebar-*` tokens.
+- Prefer border + muted fill over heavy drop shadows.
+
+### Borders and radii
+
+- Use shadcn `rounded-md` / `rounded-lg` derived from `--radius` in `globals.css`.
+
+### Iconography
+
+- **Tabler Icons** (`@tabler/icons-react`). One icon set only. Do not use Lucide.
+- Import icons as `IconName` from `@tabler/icons-react` (e.g. `IconMap2`, `IconSearch`).
+
+### Imagery and media
+
+## 2. Layout
+
+### Grid and containers
+
+### Breakpoints
+
+- Mobile first. Tailwind defaults.
+
+### Page composition
+
+## 3. Components
+
+### Buttons and links
+
+- Use shadcn `Button`. Primary = `--primary`. Links that are not buttons may use `--emphasis`.
+- Do not create a parallel button CSS kit.
+
+### Forms and inputs
+
+- shadcn form primitives (Input, Select, Textarea, Checkbox, etc.). Accessible labels; errors via shadcn Form / Alert. Add Zod + Form when that phase is implemented — do not install them “for later”.
+
+### Navigation
+
+### Feedback and status
+
+- Toasts: shadcn/sonner when that package is added. Do not install `sonner` or `next-themes` until a task needs them. Status colors from the deferred table only after a theme task.
+
+### Overlays and dialogs
+
+- shadcn Dialog, Sheet, Popover, Dropdown Menu. Do not invent modal systems.
+
+## 4. Motion
+
+### Timing and easing
+
+### Transitions and animations
+
+## 5. Content and tone
+
+### Voice and microcopy
+
+- Spanish. Direct, operational, club-tool tone. No marketing copy inside the authenticated app.
+
+### Content density
+
+- Dense enough for catalogs (tables, forms, document views). Prefer information density over large marketing sections.
+
+## 6. Dark mode and themes
+
+- **Default theme: dark** (`class` strategy, as shadcn). Support light via the same CSS variables.
+- Theme switcher may use `next-themes` when it is installed; do not flash light on first paint in the club tool. Not installed yet.

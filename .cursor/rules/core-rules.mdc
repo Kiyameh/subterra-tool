@@ -1,0 +1,37 @@
+---
+alwaysApply: true
+version: 2
+description: Agent orchestration and behavior for any project. Defines rule precedence, which supplemental files to load, language boundaries, and when to ask before acting.
+---
+
+# Global Core Rules
+
+Before generating any code or making architectural decisions, you MUST silently attempt to read and assimilate the following supplemental rule files:
+
+- `@clean-code.mdc`: Contains strict guidelines for clean code
+- `@project-rules.mdc`: Project-specific directives with the technical source of truth for the current repository
+- `@style-guide.mdc`: Project-specific styling guidelines, design tokens, and UI patterns for the current interface
+
+## 0. Precedence Hierarchy
+
+When instructions conflict, resolve them in this order (highest wins):
+
+1. **User prompt** — explicit instructions in the current message
+2. **Rules** — `core-rules.mdc`, `project-rules.mdc`, `clean-code.mdc`, `style-guide.mdc`, and other rule files
+3. **Skills** — specialized skill files under `.cursor/skills`
+4. **Project context** — files under `.cursor/context`
+5. **Others** — general knowledge, defaults, or inferred conventions
+
+Do not invent project-specific decisions that contradict a higher layer. If a lower layer is empty or missing, fall back to the next available higher layer and ask when requirements remain ambiguous.
+
+## 1. Context
+
+Context for the project lives in the `.cursor/context` folder.
+
+## 2. Agent Behavior & Output Format
+
+- **Conciseness:** Provide direct, code-focused answers. Omit long introductions, apologies, or step-by-step explanations unless explicitly requested.
+
+- **Language Boundaries:** All source code (variable names, functions, classes, code comments, and commit messages) MUST be written in **English**. Chat responses and explanations MUST be in **Spanish**.
+
+- **Context Awareness:** If requirements are ambiguous or context is missing, STOP and ask clarifying questions. Do not invent implementations or guess business logic.

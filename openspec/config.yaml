@@ -1,0 +1,46 @@
+schema: spec-driven
+
+context: |
+  Language: es
+  All artifacts must be written in es.
+  Keep OpenSpec structural headings and SHALL/MUST keywords in English.
+
+  Product: subterra-tool v2 — single-tenant caving club database tool.
+  One Vercel deployment = one club = one MongoDB database in the shared Atlas cluster.
+  Not a multi-instance platform. subterra.app is a separate landing/directory.
+  Zunbeltz API is out of scope.
+
+  Stack: Next.js App Router, React, TypeScript strict, Tailwind CSS, shadcn/ui (radix-nova),
+  Tabler icons, Server Actions, deploy on Vercel. Package manager: npm.
+
+  Persistence, Zod, Mongoose, Firebase, and domain schemas are implemented
+  progressively — do not invent collections, auth, or a closed cave model in a spec
+  unless that phase is in scope.
+
+  When to use OpenSpec: only when the user asks. Substantial new features, not bugs
+  or small tweaks. Default work is code without a change proposal.
+
+  Greenfield rewrite. subterra-web (v1) is domain reference only — do not copy its code,
+  folder layout, or multi-instance permission model.
+
+# Per-artifact rules (optional)
+# Add custom rules for specific artifacts.
+# Example:
+#   rules:
+#     proposal:
+#       - Keep proposals under 500 words
+#       - Always state what is out of scope
+#     tasks:
+#       - Break tasks into chunks of max 2 hours
+
+# Per-operation guidance (optional)
+# Add advisory guidance for how apply and archive work should be conducted.
+# This is separate from artifact rules above.
+# Example:
+#   operations:
+#     apply:
+#       guidance:
+#         - Keep test summaries concise
+#     archive:
+#       guidance:
+#         - Summarize the archive outcome before finishing

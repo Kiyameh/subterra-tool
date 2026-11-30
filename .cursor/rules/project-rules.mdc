@@ -1,0 +1,122 @@
+---
+alwaysApply: true
+version: 2
+description: Base architecture and core conventions of the project. Acts as the technical source of truth for any code generation or refactoring.
+---
+
+# Project Rules
+
+**Primary instruction for the AI:** This file contains the project's structural and technological decisions. You must strictly follow this stack and these conventions in every response. **Completely ignore sections or blocks that are empty or undeveloped.**
+
+## 1. Foundations and Ecosystem
+
+### Product
+
+- **Name:** Subterra Tool (`subterra-tool`).
+- **Version line:** 2.x (rewrite). Current package version starts at `2.0.0`.
+- **What it is:** A **single-tenant tool for one caving club**. One deployed app = one club = one catalog. It is not a platform that hosts many instances in the same runtime.
+- **What it is not:** `subterra.app` (that domain stays a descriptive landing and directory of links, outside this repo). It is not `zunbeltz-api` and does not serve Zunbeltz. It is not Subterra v1 (`subterra-web`) and not the `subterra-v2` Clerk/orgs POC.
+- **Legacy reference:** `subterra-web` (v1, production) may be consulted for **domain language and product behavior** (caves, systems, explorations, documents, media). Do **not** copy its code, folder layout, permission model, or multi-instance architecture. That codebase is spaghetti, barely tested, and obsolete as a technical source of truth.
+
+### Repository and git
+
+- One Git repository. The same codebase is deployed once per club.
+- Semantic commits via the git skills. Do not commit unless the user asks.
+
+### Tech stack
+
+- **App:** Next.js (App Router), React, TypeScript (`strict: true`).
+- **UI:** Tailwind CSS + shadcn/ui.
+- **Data (target):** MongoDB Atlas + Mongoose. Zod for validation. **Not wired yet.** Install packages and connection code only in the phase that needs them. Do not add Mongoose/Zod/Firebase “for later”.
+- **Auth (target):** Firebase Authentication (SaaS). Authorization (who may read/edit) is **local to this deployment's database**, not a global multi-tenant permission matrix. **Not wired yet.** Same rule: implement when that phase starts.
+- **Host:** Vercel.
+- **Agent workflow:** Default is to implement in code. **OpenSpec only when the user asks for it** in the chat (typically new features of some size). Do **not** start `propose` / `apply` / `archive` on your own. Bugs, small tweaks, and routine work never use OpenSpec unless the user says so.
+
+### Rendering mode
+
+- Next.js App Router.
+- Persistence is reached from this Next app via **Server Actions** (same idea as v1, new implementation). There is no separate backend service in this repo.
+
+### Deployment
+
+- **White-label / single-tenant:** each club gets its own Vercel deployment (own domain) of this repo.
+- Each deployment talks to **one MongoDB database** inside the shared Atlas cluster. Isolation is the database name, not `instanceId` filters in queries.
+- First rollout: **one** of the three existing clubs, to validate the model. Further clubs later.
+- There is no in-app instance switcher and no Group × Instance role graph.
+
+### Environment and configuration
+
+- Secrets and connection strings live in environment variables. Never hardcode credentials, API keys, or Firebase config into source.
+- Per deployment, configuration must select **which Mongo database** this app uses.
+
+## 2. Logic and Data
+
+### Code architecture
+
+- Greenfield. Reimplement features; do not port v1 files.
+- Current tree: `src/app` (App Router), `src/components/ui` (shadcn), `src/lib` (utils and, later, actions). Do not add empty domain folders “for later”.
+- **Domain is defined progressively.** Do not invent schemas, collections, or a full cave/system/exploration model. Implement only what the current task asks; if the model is unspecified, ask.
+- One database per deployment (when persistence exists). Queries must not scope by platform-wide instance/group collections.
+- When authz exists: users authorized in **this** database may query/edit according to their local role. Users absent from this database must not access club data. Until that layer exists, do not fake membership checks.
+
+### Fetching, caching, and state
+
+- **Server Actions** are the default way to read/write persistence from the UI. Do **not** use `useEffect` + `fetch("/api/...")` or Route Handlers for club data unless the task explicitly asks for an HTTP API.
+- Caching (`cacheComponents` / Partial Prefetching in `next.config.ts`) is on. Do not cache mutations. Do not invent extra cache policy.
+
+### Authentication and Security
+
+- **Authn (target):** Firebase Authentication — add the SDK and session checks when that phase starts, not before.
+- **Authz (target):** membership and roles stored in this deployment's Mongo database. Only those users may consult or edit. Wire this together with persistence, not as a stub.
+- **Explicit Error Handling:** Never swallow errors silently (e.g., empty `catch` blocks). Errors must be explicitly logged. If there is no context about this topic in the project, ask for it.
+- **No Hardcoded Secrets:** NEVER hardcode API URLs, tokens, passwords, or secret keys. Always assume the use of environment variables (e.g., `process.env`).
+
+## 3. Interface and Experience
+
+### Design system
+
+- shadcn/ui + Tailwind CSS. Follow `@style-guide.mdc`. Prefer shadcn primitives over custom widgets.
+
+### CSS architecture
+
+- Tailwind utility classes only. shadcn CSS variables in `src/app/globals.css`. **No CSS Modules**, no styled-components, no parallel design system.
+
+### Accessibility (A11y)
+
+- **Semantic HTML:** Prefer semantic HTML5 elements over generic containers. Avoid `<div>` when a more appropriate semantic tag exists, without forcing artificial wrappers. Custom interactive elements must include appropriate `aria-*` attributes, `role` definitions, and full keyboard navigation support (`tabindex`, visible focus).
+- For accessibility reviews, check for specific skills.
+
+### Responsiveness
+
+- **Mobile First:** All layouts and CSS rules must be designed Mobile First by default and be responsive by default.
+
+### Performance
+
+- `cacheComponents` and `partialPrefetching` are on in `next.config.ts`. Treat that as the Next 16 default for this app.
+- Reads in Server Components may be cached. **Do not cache mutations** (Server Actions that write). Do not add extra `use cache` / cache life unless the task asks.
+- Do not copy the full `vercel-react-best-practices/AGENTS.md` (thousands of lines). Open individual `rules/*.md` files from that skill when a specific perf issue shows up.
+
+## 4. Developer Experience (DX) and Quality
+
+### Code validation
+
+- **Lint:** ESLint 9 flat config (`eslint-config-next` + `eslint-config-prettier`). `npm run lint` / `npm run lint:fix`. Do not use `// @ts-ignore` or `/* eslint-disable */` unless explicitly requested.
+- **Format:** Prettier + `prettier-plugin-tailwindcss`. `npm run format` / `npm run format:check`. Do not fight Prettier with ESLint style rules.
+- **Types:** TypeScript `strict: true`. `npm run typecheck`. `any` is forbidden. Prefer `unknown`, generics, or type guards. Use interfaces for object definitions.
+- **Check all:** `npm run check` (lint + format:check + typecheck + test). CI runs this. Before calling a change done, `npm run check` must pass.
+
+### AI harness
+
+- **Skill Delegation:** Before writing specific code, check `.cursor/skills` for a matching skill. OpenSpec workflows live in `.cursor/skills/specs` — **use them only if the user asked for OpenSpec**. Vercel/Next official skills live in `.cursor/skills/stack/vercel`. UI: shadcn + react-conventions, preferring this file and `@style-guide.mdc` over outdated examples inside those skills.
+- Product/architecture decisions that are still blank in this file, and domain/auth/data not yet implemented, must **not** be invented. Ask.
+- Context files live in `.cursor/context`.
+
+### Testing
+
+- **Test-Ready Code:** Write modular, decoupled code that is easy to test.
+- **Test Coverage:** Test by default unless the user opts out. Prioritize business logic and critical paths; cover the happy path and suggest edge cases to the user.
+- v1 lacked tests; v2 must not repeat that. Colocate tests next to the code they cover (`*.test.ts` / `*.test.tsx`). Never `_mypage.test.ts` or a separate `app/pages` test tree.
+- Runner: **Vitest** (`npm test` = `vitest run`, `npm run test:watch`, `npm run test:coverage`). Environment: **jsdom** only. Do not add happy-dom. Do not invent a second test runner.
+- Component tests: Testing Library (`@testing-library/react`, `user-event`, `jest-dom` via `vitest.setup.ts`). Query by role/label, not by class or test-id unless there is no accessible name.
+
+### Observability
