@@ -1,5 +1,7 @@
 import Link from "next/link";
 
+import { SessionControls } from "@/components/session-controls/SessionControls";
+
 const HOME_HREF = "/";
 
 /**
@@ -8,7 +10,7 @@ const HOME_HREF = "/";
 export function SiteHeader() {
   return (
     <header className="border-border bg-card border-b">
-      <div className="flex flex-wrap items-center gap-4 px-4 py-3">
+      <div className="flex flex-wrap items-start gap-4 px-4 py-3">
         <Link
           href={HOME_HREF}
           className="text-foreground text-sm font-semibold"
@@ -28,6 +30,7 @@ export function SiteHeader() {
             </li>
           </ul>
         </nav>
+        <SessionControls />
       </div>
     </header>
   );
