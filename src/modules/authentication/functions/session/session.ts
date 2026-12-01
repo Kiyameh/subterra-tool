@@ -1,0 +1,84 @@
+"use server";
+
+import { cookies } from "next/headers";
+
+import { FirebaseAdminEnvError } from "../../FirebaseAdminEnvError";
+import { getFirebaseAdminAuth } from "../server/get-firebase-admin-auth";
+import type { SessionActionResult } from "../../types";
+import {
+  SESSION_AUTH_TIME_MAX_AGE_SECONDS,
+  SESSION_COOKIE_MAX_AGE_MS,
+  SESSION_COOKIE_NAME,
+} from "./session.config";
+
+function isRecentAuthTime(authTimeSeconds: number): boolean {
+  const nowSeconds = Math.floor(Date.now() / 1000);
+  return nowSeconds - authTimeSeconds <= SESSION_AUTH_TIME_MAX_AGE_SECONDS;
+}
+
+async function setSessionCookie(sessionCookie: string): Promise<void> {
+  const cookieStore = await cookies();
+  cookieStore.set(SESSION_COOKIE_NAME, sessionCookie, {
+    httpOnly: true,
+    secure: process.env.NODE_ENV === "production",
+    sameSite: "lax",
+    path: "/",
+    maxAge: SESSION_COOKIE_MAX_AGE_MS / 1000,
+  });
+}
+
+async function clearSessionCookie(): Promise<void> {
+  const cookieStore = await cookies();
+  cookieStore.delete(SESSION_COOKIE_NAME);
+}
+
+/**
+ * @description Crea la cookie httpOnly de sesión a partir de un ID token de Firebase.
+ */
+export async function createSession(
+  idToken: string,
+): Promise<SessionActionResult> {
+  if (!idToken.trim())
+    return { ok: false, message: "Falta el token de identificación." };
+
+  try {
+    const auth = getFirebaseAdminAuth();
+    const decoded = await auth.verifyIdToken(idToken, true);
+
+    if (!isRecentAuthTime(decoded.auth_time)) {
+      return {
+        ok: false,
+        message: "La identificación ha caducado. Vuelve a entrar con Google.",
+      };
+    }
+
+    const sessionCookie = await auth.createSessionCookie(idToken, {
+      expiresIn: SESSION_COOKIE_MAX_AGE_MS,
+    });
+    await setSessionCookie(sessionCookie);
+    return { ok: true };
+  } catch (error: unknown) {
+    console.error("Failed to create session cookie:", error);
+
+    if (error instanceof FirebaseAdminEnvError)
+      return { ok: false, message: error.message };
+
+    return {
+      ok: false,
+      message: "No se pudo iniciar la sesión en el servidor.",
+    };
+  }
+}
+
+/**
+ * @description Borra la cookie de sesión de este despliegue.
+ */
+export async function destroySession(): Promise<SessionActionResult> {
+  try {
+    await clearSessionCookie();
+    return { ok: true };
+  } catch (error: unknown) {
+    console.error("Failed to clear session cookie:", error);
+    return { ok: false, message: "No se pudo cerrar la sesión." };
+  }
+}
