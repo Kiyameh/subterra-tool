@@ -2,15 +2,11 @@
 name: naming-conventions
 description: Convenciones de nombrado para subterra-tool (Next.js, TypeScript, identificadores en inglés).
 metadata:
-  version: "1.1.0"
+  version: "1.2.0"
   domain: project
 ---
 
 # Convenciones de Nombrado
-
-## This repo (subterra-tool)
-
-Código (archivos, variables, funciones, componentes, commits): **inglés**. Chat: español. JSDoc `@description` de componentes custom: **castellano**. Next.js App Router, no Astro.
 
 ## Trigger
 
@@ -34,14 +30,17 @@ Usar cuando se crean ficheros, variables, componentes, URLs o cualquier elemento
 - segmentos de App Router `src/app/cave-list/page.tsx`
 - directorios `components`, `site-header` _(carpeta del componente en kebab-case)_
 - archivos no-componente `.ts` `date-format.ts`
+- archivos de configuración de un módulo: `*.config.ts` (el nombre es el dominio, no un detalle de implementación)
 
 ## PascalCase
 
-- Componentes React: archivo `SiteHeader.tsx` **dentro** de `src/components/site-header/`. Un componente custom = una carpeta. shadcn sigue en `src/components/ui/` (CLI).
+- Componentes React: archivo `SiteHeader.tsx` **dentro** de una carpeta kebab. Chrome: `src/components/<kebab>/`. UI de un módulo: `src/modules/<module>/components/<kebab>/`. Un componente custom = una carpeta. shadcn sigue en `src/components/ui/` (CLI). Sin barrels `index.ts` en módulos.
+- Clases de un módulo: archivo PascalCase con el **mismo nombre que la clase**, junto a `types.ts`.
 
 ## Tests
 
 - Mismo nombre que el archivo cubierto, sufijo `.test.ts` / `.test.tsx`, **junto al código**.
 - Ejemplo: `src/lib/utils.ts` → `src/lib/utils.test.ts`.
 - Ejemplo componente: `src/components/app-shell/AppShell.tsx` → `src/components/app-shell/AppShell.test.tsx`.
+- Ejemplo módulo: `src/modules/<module>/functions/<file>.ts` → `src/modules/<module>/functions/<file>.test.ts` (misma carpeta, incluido si hay subcarpeta de tipología).
 - No uses `_mypage.test.ts` ni una carpeta `app/pages`.

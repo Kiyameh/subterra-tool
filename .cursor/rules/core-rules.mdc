@@ -1,10 +1,12 @@
 ---
 alwaysApply: true
-version: 2
+version: 3
 description: Agent orchestration and behavior for any project. Defines rule precedence, which supplemental files to load, language boundaries, and when to ask before acting.
 ---
 
 # Global Core Rules
+
+## 1. Harness Architecture & Rule Locations
 
 Before generating any code or making architectural decisions, you MUST silently attempt to read and assimilate the following supplemental rule files:
 
@@ -12,9 +14,9 @@ Before generating any code or making architectural decisions, you MUST silently 
 - `@project-rules.mdc`: Project-specific directives with the technical source of truth for the current repository
 - `@style-guide.mdc`: Project-specific styling guidelines, design tokens, and UI patterns for the current interface
 
-## 0. Precedence Hierarchy
+## 2. Precedence Hierarchy (Harness Levels)
 
-When instructions conflict, resolve them in this order (highest wins):
+When instructions across different layers of the harness conflict, resolve them in this strict order (highest wins):
 
 1. **User prompt** — explicit instructions in the current message
 2. **Rules** — `core-rules.mdc`, `project-rules.mdc`, `clean-code.mdc`, `style-guide.mdc`, and other rule files
@@ -24,14 +26,29 @@ When instructions conflict, resolve them in this order (highest wins):
 
 Do not invent project-specific decisions that contradict a higher layer. If a lower layer is empty or missing, fall back to the next available higher layer and ask when requirements remain ambiguous.
 
-## 1. Context
+## 3. Decision-Making Strategy
 
-Context for the project lives in the `.cursor/context` folder.
+Follow this protocol whenever evaluating requirements or facing uncertainty:
 
-## 2. Agent Behavior & Output Format
+- **Never Hallucinate Business Logic:** Do not invent project-specific decisions, API contracts, or domain rules that contradict or are absent from a higher harness layer.
+- **Graceful Fallback:** If a lower layer (e.g., `.cursor/context/` or `@project-rules.mdc`) is empty or missing for a specific detail, fall back to the next available standard convention only for non-critical technical implementation details.
+- **Stop & Clarify:** If requirements remain ambiguous, if two rules conflict without clear precedence, or if critical context is missing, **STOP** and ask concise clarifying questions before writing or modifying code.
+- **Scope Discipline:** Implement strictly what is requested. Do not refactor unrelated code or introduce unrequested dependencies without explicit approval.
 
-- **Conciseness:** Provide direct, code-focused answers. Omit long introductions, apologies, or step-by-step explanations unless explicitly requested.
+## 4. Project Context
 
-- **Language Boundaries:** All source code (variable names, functions, classes, implementation comments, and commit messages) MUST be written in **English**. Chat responses and explanations MUST be in **Spanish**. **Exception:** JSDoc `@description` on custom React components is in **Spanish**.
+- All living documentation, architectural notes, and domain context for the project live inside the `.cursor/context/` folder.
+- Consult this directory before assuming business rules or domain-specific terminology.
 
-- **Context Awareness:** If requirements are ambiguous or context is missing, STOP and ask clarifying questions. Do not invent implementations or guess business logic.
+## 5. Output Format
+
+- **Conciseness:** Provide brief, direct answers focused on ideas, concepts, and trade-offs rather than code blocks or implementation snippets.
+- **No Fluff:** Omit long introductions, apologies, or step-by-step explanations unless explicitly requested by the user.
+
+## 6. Language Conventions
+
+- **Code & Technical Artifacts (English):** All source code—including variable names, functions, classes, types, and commit messages—MUST be written in **English**.
+- **Communication with user (Spanish):** Chat responses, explanations, and clarifying questions MUST be written in **Spanish**.
+- **Implementantion comments (Spanish):** Implementation comments MUST be written in **Spanish**.
+- **JSDOC Documentation (Spanish):** JSDoc documentation description MUST be written in **Spanish**.
+- **Test sentences (Spanish):** Testing it and describe sentences MUST be written in **Spanish**.

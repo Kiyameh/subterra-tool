@@ -13,9 +13,8 @@ description: Base architecture and core conventions of the project. Acts as the 
 ### Product
 
 - **Name:** Subterra Tool (`subterra-tool`).
-- **Version line:** 2.x (rewrite). Current package version starts at `2.0.0`.
 - **What it is:** A **single-tenant tool for one caving club**. One deployed app = one club = one catalog. It is not a platform that hosts many instances in the same runtime.
-- **What it is not:** `subterra.app` (that domain stays a descriptive landing and directory of links, outside this repo). It is not `zunbeltz-api` and does not serve Zunbeltz. It is not Subterra v1 (`subterra-web`) and not the `subterra-v2` Clerk/orgs POC.
+- **What it is not:** `subterra.app` (that domain stays a descriptive landing and directory of links, outside this repo). It is not Subterra v1 (`subterra-web`) and not the `subterra-v2` Clerk/orgs POC.
 - **Legacy reference:** `subterra-web` (v1, production) may be consulted for **domain language and product behavior** (caves, systems, explorations, documents, media). Do **not** copy its code, folder layout, permission model, or multi-instance architecture. That codebase is spaghetti, barely tested, and obsolete as a technical source of truth.
 
 ### Repository and git
@@ -27,10 +26,9 @@ description: Base architecture and core conventions of the project. Acts as the 
 
 - **App:** Next.js (App Router), React, TypeScript (`strict: true`).
 - **UI:** Tailwind CSS + shadcn/ui.
-- **Data (target):** MongoDB Atlas + Mongoose. Zod for validation. **Not wired yet.** Install packages and connection code only in the phase that needs them. Do not add Mongoose/Zod/Firebase “for later”.
-- **Auth (target):** Firebase Authentication (SaaS). Authorization (who may read/edit) is **local to this deployment's database**, not a global multi-tenant permission matrix. **Not wired yet.** Same rule: implement when that phase starts.
+- **Data:** MongoDB Atlas + Mongoose. Zod for validation. 
+- **Auth:** Firebase Authentication (SaaS)
 - **Host:** Vercel.
-- **Agent workflow:** Default is to implement in code. **OpenSpec only when the user asks for it** in the chat (typically new features of some size). Do **not** start `propose` / `apply` / `archive` on your own. Bugs, small tweaks, and routine work never use OpenSpec unless the user says so.
 
 ### Rendering mode
 
@@ -53,24 +51,46 @@ description: Base architecture and core conventions of the project. Acts as the 
 
 ### Code architecture
 
-- Greenfield. Reimplement features; do not port v1 files.
-- Current tree: `src/app` (App Router), `src/components` (app chrome and, later, feature UI), `src/components/ui` (shadcn), `src/lib` (utils and, later, actions). Do not add empty domain folders “for later”.
-- **Custom React components** always live in their own folder: `src/components/<kebab-name>/<PascalName>.tsx` (e.g. `site-header/SiteHeader.tsx`). One exported component per folder. Colocate `*.test.tsx` in that folder. Do **not** leave a component as a lone file under `src/components/`.
+- **React components**: Each component in their own folder with the test files and logic. There are one or more components folder, depending the scope (app, module, etc...)
+ 
+```folder
+// components/MyComponent
+
+MyComponent.tsx
+MyComponent.test.tsx
+component.config.ts
+hooks/useLogic.ts
+hooks/useLogic.test.ts
+utils/checkSomething.ts
+utils/checkSomething.test.ts
+```
+
 - **shadcn** primitives stay in `src/components/ui/` as the CLI generates them. Do not wrap each `ui/*` file in its own folder.
-- Each exported custom component (and other exports from that folder that callers need to understand) has a **short JSDoc in Spanish** with `@description`: what it is for, or where it is used. No `@param`/`@returns` noise and no restating the implementation.
-- **Domain is defined progressively.** Do not invent schemas, collections, or a full cave/system/exploration model. Implement only what the current task asks; if the model is unspecified, ask.
-- One database per deployment (when persistence exists). Queries must not scope by platform-wide instance/group collections.
-- When authz exists: users authorized in **this** database may query/edit according to their local role. Users absent from this database must not access club data. Until that layer exists, do not fake membership checks.
+- **Lógic** lives under `functions/`, `utils/` or other folders. When in doubt, ASK. Group files by typology in subfolders when the set is large. Extract functions in other files when file grows to much. 
+- **Types and classes:** domain types in `types.ts` at the scope root. Classes in a PascalCase file named after the class, next to `types.ts`.
+- **Constants:** named constants that are not local to one function live in a `*.config.ts` in the scope folder.
+
+### Documentation
+
+- Functions and custom components may have a **short JSDoc in Spanish** with `@description`. This applies when the comment makes it easier to identify how something works or its use cases at a glance.
+
+For example:
+```
+getCurrentDate -> does not need a comment
+SmallChip -> "Used inside table cells"
+checkFirebaseService -> "Can be launched in server o client"
+```
 
 ### Fetching, caching, and state
 
-- **Server Actions** are the default way to read/write persistence from the UI. Do **not** use `useEffect` + `fetch("/api/...")` or Route Handlers for club data unless the task explicitly asks for an HTTP API.
+- **Server Actions** are the default way to read/write persistence from the UI. Do **not** use `useEffect` + `fetch("/api/...")` or Route Handlers unless the task explicitly asks for an HTTP API.
+- A `"use server"` file exports **only** Server Actions. Non-action server helpers (`"server-only"`) stay in a different file so they are not published as actions. Reading a session and mutating a session cookie are different use cases; do not force them into one file.
 - Caching (`cacheComponents` / Partial Prefetching in `next.config.ts`) is on. Do not cache mutations. Do not invent extra cache policy.
 
 ### Authentication and Security
 
-- **Authn (target):** Firebase Authentication — add the SDK and session checks when that phase starts, not before.
-- **Authz (target):** membership and roles stored in this deployment's Mongo database. Only those users may consult or edit. Wire this together with persistence, not as a stub.
+- **Authn:** Firebase Authentication + httpOnly session cookie (`src/modules/authentication`). Pages may read `getSessionUser`; mutations and data go through Server Actions that call `requireClubMember`.
+- **Authz:** membership and roles in this deployment's Mongo `members` collection (`src/modules/authorization`). Users absent from this database must not access club data.
 - **Explicit Error Handling:** Never swallow errors silently (e.g., empty `catch` blocks). Errors must be explicitly logged. If there is no context about this topic in the project, ask for it.
 - **No Hardcoded Secrets:** NEVER hardcode API URLs, tokens, passwords, or secret keys. Always assume the use of environment variables (e.g., `process.env`).
 
@@ -113,6 +133,8 @@ description: Base architecture and core conventions of the project. Acts as the 
 - **Skill Delegation:** Before writing specific code, check `.cursor/skills` for a matching skill. OpenSpec workflows live in `.cursor/skills/specs` — **use them only if the user asked for OpenSpec**. Vercel/Next official skills live in `.cursor/skills/stack/vercel`. UI: shadcn + react-conventions, preferring this file and `@style-guide.mdc` over outdated examples inside those skills.
 - Product/architecture decisions that are still blank in this file, and domain/auth/data not yet implemented, must **not** be invented. Ask.
 - Context files live in `.cursor/context`.
+
+- **Agent workflow:** Default is to implement in code. **OpenSpec only when the user asks for it** in the chat (typically new features of some size). Do **not** start `propose` / `apply` / `archive` on your own. Bugs, small tweaks, and routine work never use OpenSpec unless the user says so.
 
 ### Testing
 

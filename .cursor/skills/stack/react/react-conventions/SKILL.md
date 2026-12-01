@@ -9,16 +9,6 @@ metadata:
 
 # React conventions
 
-## This repo (subterra-tool)
-
-Prioridad: `.cursor/rules/project-rules.mdc` y `style-guide.mdc` > esta skill.
-
-- **Datos:** Server Components / Server Actions. No `useEffect` + `fetch("/api/...")` para datos del club.
-- **Estilos:** Tailwind + tokens de `globals.css`. No CSS Modules.
-- **Iconos:** Tabler.
-- **Componentes custom:** un archivo por componente, **siempre** en su carpeta (`src/components/site-header/SiteHeader.tsx`). JSDoc breve en castellano con `@description` (para qué o dónde se usa). shadcn: `src/components/ui/` sin carpeta extra por primitiva.
-- **Auth, Mongo, Zod, dominio:** progresivo. No inventar capas que aún no existen.
-
 ## Trigger
 
 Usar cuando se va a escribir o editar codigo React: componentes, hooks, estado, efectos, rendimiento, accesibilidad y testing.
@@ -40,19 +30,19 @@ Usar cuando se va a escribir o editar codigo React: componentes, hooks, estado, 
 3. ¿Hay estado local simple (toggle, input, loading)? -> `useState` tipado y estado atomico
 4. ¿Hay estado complejo con multiples transiciones? -> `useReducer` + acciones tipadas
 5. ¿Necesitas compartir estado entre ramas de componentes? -> `useContext` (valor memorizado y contexto por dominio)
-6. ¿Necesitas sincronizar con sistema externo (timer, listener, storage) **que no sea datos del club**? -> `useEffect` + cleanup. Datos del club: Server Action / Server Component.
+6. ¿Necesitas sincronizar con sistema externo (API, timer, listener, storage)? -> `useEffect` + cleanup
 7. ¿Necesitas un valor mutable sin render o acceso DOM imperativo? -> `useRef`
 8. ¿Hay trabajo caro o props inestables causando rerenders medibles? -> `useMemo`/`useCallback`/`memo`
 9. ¿La misma logica se repite entre componentes? -> extraer `custom hook`
 10. ¿Hay formularios o validacion de entrada? -> estado controlado + handlers + validacion en submit
-11. ¿La capa UI depende de datos del servidor? -> Server Component o Server Action. En cliente, `isLoading`/`error` solo alrededor de la action, no `fetch`.
+11. ¿La capa UI depende de carga remota? -> modelar `isLoading`/`error`/`data` y controlar cancelacion
 12. ¿Hay incertidumbre sobre calidad final? -> revisar `references/18-anti-patterns.md` antes de merge
 
 ## ✅ Best practices
 
 - Priorizar composiciones con `children` antes que prop-drilling
 - TypeScript por defecto en componentes, hooks y contratos de datos.
-- Un componente por archivo y **siempre** un folder por componente custom (`kebab-name/PascalName.tsx`). JSDoc breve en castellano con `@description` en el export.
+- Un componente por archivo y un folder por componente por defecto.
 - Usar guard clauses para reducir anidacion y simplificar ramas.
 - Mantener responsabilidades pequenas: componente, hook y contexto por dominio.
 - Estandarizar naming: `Props`, `handleX`, `onX`, `[value, setValue]`.

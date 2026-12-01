@@ -29,7 +29,6 @@ Clean code is simple, direct, and easy to read. It prioritizes maintainability, 
 
 - Do NOT write comments explaining _what_ the code does. The code itself must be readable enough to explain the "what".
 - Only write comments to explain the _why_ (intent, edge-case justifications, or complex business logic decisions).
-- **Exception (this repo):** exported custom React components in `src/components` (not shadcn `ui/`) MUST have a brief JSDoc in **Spanish** with `@description` (purpose or where they are used). Do not narrate implementation or add extra JSDoc tags.
 
 ## Constants Over Magic Numbers
 
