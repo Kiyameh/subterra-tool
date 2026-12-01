@@ -1,10 +1,17 @@
-import { DatabaseConnectionCheck } from "@/components/database-connection-check/DatabaseConnectionCheck";
+import { Suspense } from "react";
+
+import { HomeContent } from "@/components/home-content/HomeContent";
 
 export default function Home() {
   return (
-    <>
-      <h1 className="text-xl font-semibold tracking-tight">Inicio</h1>
-      <DatabaseConnectionCheck />
-    </>
+    <Suspense
+      fallback={
+        <p className="text-muted-foreground text-sm" aria-live="polite">
+          Comprobando sesión…
+        </p>
+      }
+    >
+      <HomeContent />
+    </Suspense>
   );
 }
