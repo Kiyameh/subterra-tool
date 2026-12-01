@@ -5,19 +5,20 @@ import { MAIN_CONTENT_ID } from "@/components/skip-to-content/SkipToContent";
 
 import { AppShell } from "./AppShell";
 
-vi.mock("@/lib/firebase-auth-client", () => ({
-  signInWithGoogle: vi.fn(),
-  signOutCurrentUser: vi.fn(),
-  subscribeToAuthUser: (onUser: (user: null) => void) => {
-    onUser(null);
-    return () => undefined;
-  },
-  toSignInErrorMessage: (error: unknown) =>
-    error instanceof Error ? error.message : "No se pudo iniciar sesión.",
+vi.mock("@/components/site-header/SiteHeader", () => ({
+  SiteHeader: () => (
+    <header>
+      <span>Subterra</span>
+      <nav aria-label="Principal">
+        <span>Inicio</span>
+      </nav>
+      <button type="button">Entrar con Google</button>
+    </header>
+  ),
 }));
 
 describe("AppShell", () => {
-  it("exposes skip link, banner, main navigation, and main content", () => {
+  it("exposes skip link, banner chrome, and always renders children", () => {
     render(
       <AppShell>
         <p>Contenido de prueba</p>
@@ -28,23 +29,16 @@ describe("AppShell", () => {
     expect(skipLink).toHaveAttribute("href", `#${MAIN_CONTENT_ID}`);
 
     expect(screen.getByRole("banner")).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "Subterra" })).toHaveAttribute(
-      "href",
-      "/",
-    );
-
-    const navigation = screen.getByRole("navigation", { name: "Principal" });
-    expect(navigation).toBeInTheDocument();
-    const homeLink = screen.getByRole("link", { name: "Inicio" });
-    expect(homeLink).toHaveAttribute("href", "/");
-    expect(homeLink).toHaveAttribute("aria-current", "page");
-    expect(screen.getAllByRole("link", { name: "Inicio" })).toHaveLength(1);
+    expect(screen.getByText("Subterra")).toBeInTheDocument();
+    expect(
+      screen.getByRole("navigation", { name: "Principal" }),
+    ).toBeInTheDocument();
     expect(
       screen.getByRole("button", { name: "Entrar con Google" }),
     ).toBeInTheDocument();
+    expect(screen.getByText("Contenido de prueba")).toBeInTheDocument();
 
     const main = screen.getByRole("main");
     expect(main).toHaveAttribute("id", MAIN_CONTENT_ID);
-    expect(main).toHaveTextContent("Contenido de prueba");
   });
 });

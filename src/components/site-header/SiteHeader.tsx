@@ -1,13 +1,12 @@
 import Link from "next/link";
+import { Suspense, type ReactNode } from "react";
 
-import { SessionControls } from "@/components/session-controls/SessionControls";
+import { SessionControls } from "@/modules/authentication/components/session-controls/SessionControls";
+import { getSessionUser } from "@/modules/authentication/functions/session/get-session-user";
 
 const HOME_HREF = "/";
 
-/**
- * @description Cabecera persistente: nombre del producto y la navegación principal (Inicio). Se usa en el app shell.
- */
-export function SiteHeader() {
+function SiteHeaderChrome({ sessionControls }: { sessionControls: ReactNode }) {
   return (
     <header className="border-border bg-card border-b">
       <div className="flex flex-wrap items-start gap-4 px-4 py-3">
@@ -30,8 +29,37 @@ export function SiteHeader() {
             </li>
           </ul>
         </nav>
-        <SessionControls />
+        {sessionControls}
       </div>
     </header>
+  );
+}
+
+async function SiteHeaderSession() {
+  const sessionUser = await getSessionUser();
+  return <SessionControls sessionUser={sessionUser} />;
+}
+
+/**
+ * @description Cabecera persistente: marca, navegación principal e identidad de sesión de servidor.
+ */
+export function SiteHeader() {
+  return (
+    <SiteHeaderChrome
+      sessionControls={
+        <Suspense
+          fallback={
+            <p
+              className="text-muted-foreground ml-auto text-sm"
+              aria-live="polite"
+            >
+              Comprobando sesión…
+            </p>
+          }
+        >
+          <SiteHeaderSession />
+        </Suspense>
+      }
+    />
   );
 }
