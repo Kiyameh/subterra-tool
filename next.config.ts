@@ -5,6 +5,7 @@ const nextConfig: NextConfig = {
     optimizePackageImports: ["@tabler/icons-react", "firebase"],
   },
   cacheComponents: true,
+  allowedDevOrigins: ["127.0.0.1"],
   partialPrefetching: true,
   turbopack: {
     rules: {
