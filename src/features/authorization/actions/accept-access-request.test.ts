@@ -1,9 +1,18 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
+import { report } from "@/features/logger/report";
+
 import { ensureClubReaderGrant } from "../services/ensure-club-reader-grant";
 import { requireClubAccess } from "../services/require-club-access";
 import { acceptAccessRequest } from "./accept-access-request";
 import { getAccessRequestModel } from "../services/get-access-request-model";
+
+vi.mock("@/features/logger/report", () => ({
+  report: {
+    event: vi.fn(),
+    anomaly: vi.fn(),
+  },
+}));
 
 vi.mock("next/cache", () => ({
   revalidatePath: vi.fn(),
@@ -28,6 +37,8 @@ vi.mock("../services/get-access-request-model", () => ({
 const requireClubAccessMock = vi.mocked(requireClubAccess);
 const ensureClubReaderGrantMock = vi.mocked(ensureClubReaderGrant);
 const getAccessRequestModelMock = vi.mocked(getAccessRequestModel);
+const reportEventMock = vi.mocked(report.event);
+const reportAnomalyMock = vi.mocked(report.anomaly);
 
 const adminAccess = {
   ok: true as const,
@@ -48,6 +59,8 @@ beforeEach(() => {
   requireClubAccessMock.mockReset();
   ensureClubReaderGrantMock.mockReset();
   getAccessRequestModelMock.mockReset();
+  reportEventMock.mockReset();
+  reportAnomalyMock.mockReset();
 });
 
 describe("acceptAccessRequest", () => {
@@ -67,6 +80,10 @@ describe("acceptAccessRequest", () => {
     });
     expect(ensureClubReaderGrantMock).not.toHaveBeenCalled();
     expect(updateOne).not.toHaveBeenCalled();
+    expect(reportAnomalyMock).toHaveBeenCalledWith("access.request.forbidden", {
+      reason: "forbidden",
+      uid: "admin-1",
+    });
   });
 
   it("crea un reader y cierra la petición pendiente", async () => {
@@ -94,6 +111,9 @@ describe("acceptAccessRequest", () => {
     } as never);
 
     await expect(acceptAccessRequest("uid-1")).resolves.toEqual({ ok: true });
+    expect(reportEventMock).toHaveBeenCalledWith("access.request.accepted", {
+      uid: "uid-1",
+    });
     expect(ensureClubReaderGrantMock).toHaveBeenCalledWith({
       uid: "uid-1",
       email: "ada@example.com",

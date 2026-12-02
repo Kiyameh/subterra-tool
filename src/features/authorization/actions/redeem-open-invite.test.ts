@@ -1,11 +1,19 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { getSessionUser } from "@/features/authentication/services/get-session-user";
+import { report } from "@/features/logger/report";
 
 import { ensureClubReaderGrant } from "../services/ensure-club-reader-grant";
 import { getInviteModel } from "../services/get-invite-model";
 import { hashInviteToken } from "../domain/hash-invite-token";
 import { redeemOpenInvite } from "./redeem-open-invite";
+
+vi.mock("@/features/logger/report", () => ({
+  report: {
+    event: vi.fn(),
+    anomaly: vi.fn(),
+  },
+}));
 
 vi.mock("next/cache", () => ({
   revalidatePath: vi.fn(),
@@ -37,6 +45,8 @@ vi.mock("../services/get-invite-model", () => ({
 const getSessionUserMock = vi.mocked(getSessionUser);
 const ensureClubReaderGrantMock = vi.mocked(ensureClubReaderGrant);
 const getInviteModelMock = vi.mocked(getInviteModel);
+const reportEventMock = vi.mocked(report.event);
+const reportAnomalyMock = vi.mocked(report.anomaly);
 
 const session = {
   uid: "uid-1",
@@ -58,6 +68,8 @@ beforeEach(() => {
   getSessionUserMock.mockReset();
   ensureClubReaderGrantMock.mockReset();
   getInviteModelMock.mockReset();
+  reportEventMock.mockReset();
+  reportAnomalyMock.mockReset();
 });
 
 describe("redeemOpenInvite", () => {
@@ -71,6 +83,10 @@ describe("redeemOpenInvite", () => {
     });
     expect(findOneAndUpdate).not.toHaveBeenCalled();
     expect(ensureClubReaderGrantMock).not.toHaveBeenCalled();
+    expect(reportAnomalyMock).toHaveBeenCalledWith(
+      "invite.unauthenticated",
+      {},
+    );
   });
 
   it("crea reader cuando el canje atómico encuentra la invitación", async () => {
@@ -88,6 +104,9 @@ describe("redeemOpenInvite", () => {
     });
 
     await expect(redeemOpenInvite("token")).resolves.toEqual({ ok: true });
+    expect(reportEventMock).toHaveBeenCalledWith("invite.redeemed", {
+      uid: "uid-1",
+    });
     expect(findOneAndUpdate).toHaveBeenCalledWith(
       expect.objectContaining({
         tokenHash: hashInviteToken("token"),
@@ -121,6 +140,9 @@ describe("redeemOpenInvite", () => {
       reason: "invalid",
     });
     expect(ensureClubReaderGrantMock).not.toHaveBeenCalled();
+    expect(reportAnomalyMock).toHaveBeenCalledWith("invite.invalid", {
+      uid: "uid-2",
+    });
   });
 
   it("no cambia el rol de un admin al canjear", async () => {
@@ -185,6 +207,7 @@ describe("redeemOpenInvite", () => {
       },
     );
     expect(updateExec).toHaveBeenCalled();
+    expect(reportEventMock).not.toHaveBeenCalled();
     errorSpy.mockRestore();
   });
 });

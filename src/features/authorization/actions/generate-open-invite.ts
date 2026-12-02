@@ -6,6 +6,7 @@ import { INVITE_TOKEN_BYTE_LENGTH, INVITE_TTL_MS } from "../invites.config";
 import type { GenerateInviteResult } from "../types";
 import { requireClubAccess } from "../services/require-club-access";
 import { connectToMongodb } from "@/features/database-connection/connection/connect-to-mongodb";
+import { report } from "@/features/logger/report";
 
 import { buildInvitePath } from "../domain/build-invite-path";
 import { getInviteModel } from "../services/get-invite-model";
@@ -16,12 +17,17 @@ import { hashInviteToken } from "../domain/hash-invite-token";
  */
 export async function generateOpenInvite(): Promise<GenerateInviteResult> {
   const access = await requireClubAccess("admin");
-  if (!access.ok)
+  if (!access.ok) {
+    report.anomaly("invite.forbidden", {
+      reason: access.reason,
+      uid: access.reason === "forbidden" ? access.session.uid : undefined,
+    });
     return {
       ok: false,
       reason: access.reason,
       message: access.message,
     };
+  }
 
   const token = randomBytes(INVITE_TOKEN_BYTE_LENGTH).toString("base64url");
   const tokenHash = hashInviteToken(token);
@@ -38,5 +44,6 @@ export async function generateOpenInvite(): Promise<GenerateInviteResult> {
     consumedAt: null,
   });
 
+  report.event("invite.generated", { createdByUid: access.session.uid });
   return { ok: true, path: buildInvitePath(token) };
 }

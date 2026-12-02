@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 
 import { getSessionUser } from "@/features/authentication/services/get-session-user";
 import { connectToMongodb } from "@/features/database-connection/connection/connect-to-mongodb";
+import { report } from "@/features/logger/report";
 
 import { HOME_HREF } from "../authorization.config";
 import type { ClubAccessMutationResult, InviteDocument } from "../types";
@@ -21,20 +22,24 @@ export async function redeemOpenInvite(
   token: string,
 ): Promise<ClubAccessMutationResult> {
   const session = await getSessionUser();
-  if (!session)
+  if (!session) {
+    report.anomaly("invite.unauthenticated", {});
     return {
       ok: false,
       reason: "unauthenticated",
       message: UNAUTHENTICATED_MESSAGE,
     };
+  }
 
   const trimmedToken = token.trim();
-  if (!trimmedToken)
+  if (!trimmedToken) {
+    report.anomaly("invite.invalid", { uid: session.uid });
     return {
       ok: false,
       reason: "invalid",
       message: INVALID_INVITE_MESSAGE,
     };
+  }
 
   await connectToMongodb();
   const tokenHash = hashInviteToken(trimmedToken);
@@ -57,12 +62,14 @@ export async function redeemOpenInvite(
     .lean()
     .exec()) as InviteDocument | null;
 
-  if (!consumed)
+  if (!consumed) {
+    report.anomaly("invite.invalid", { uid: session.uid });
     return {
       ok: false,
       reason: "invalid",
       message: INVALID_INVITE_MESSAGE,
     };
+  }
 
   try {
     await ensureClubReaderGrant({
@@ -96,5 +103,6 @@ export async function redeemOpenInvite(
   }
 
   revalidatePath(HOME_HREF);
+  report.event("invite.redeemed", { uid: session.uid });
   return { ok: true };
 }

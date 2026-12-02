@@ -2,6 +2,7 @@
 
 import { getSessionUser } from "@/features/authentication/services/get-session-user";
 import { connectToMongodb } from "@/features/database-connection/connection/connect-to-mongodb";
+import { report } from "@/features/logger/report";
 
 import type { ClubAccessMutationResult } from "../types";
 import { findMemberByUid } from "../services/find-member-by-uid";
@@ -15,23 +16,33 @@ const UNAUTHENTICATED_MESSAGE = "Debes identificarte para continuar.";
  */
 export async function submitAccessRequest(): Promise<ClubAccessMutationResult> {
   const session = await getSessionUser();
-  if (!session)
+  if (!session) {
+    report.anomaly("access.request.unauthenticated", {});
     return {
       ok: false,
       reason: "unauthenticated",
       message: UNAUTHENTICATED_MESSAGE,
     };
+  }
 
   const member = await findMemberByUid(session.uid);
-  if (member)
+  if (member) {
+    report.anomaly("access.request.already_member", { uid: session.uid });
     return {
       ok: false,
       reason: "already_member",
       message: "Ya tienes acceso a este club.",
     };
+  }
 
   const pending = await findPendingAccessRequestByUid(session.uid);
-  if (pending) return { ok: true };
+  if (pending) {
+    report.anomaly("access.request.duplicate_absorbed", {
+      uid: session.uid,
+      source: "pending",
+    });
+    return { ok: true };
+  }
 
   await connectToMongodb();
 
@@ -45,7 +56,13 @@ export async function submitAccessRequest(): Promise<ClubAccessMutationResult> {
       resolvedAt: null,
     });
   } catch (error: unknown) {
-    if (isDuplicateKeyError(error)) return { ok: true };
+    if (isDuplicateKeyError(error)) {
+      report.anomaly("access.request.duplicate_absorbed", {
+        uid: session.uid,
+        source: "duplicate_key",
+      });
+      return { ok: true };
+    }
     console.error("Failed to submit access request:", error);
     return {
       ok: false,
@@ -54,6 +71,11 @@ export async function submitAccessRequest(): Promise<ClubAccessMutationResult> {
     };
   }
 
+  report.event("access.request.submitted", {
+    uid: session.uid,
+    email: session.email,
+    displayName: session.displayName,
+  });
   return { ok: true };
 }
 

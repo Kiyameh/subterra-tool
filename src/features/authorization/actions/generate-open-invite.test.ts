@@ -1,8 +1,17 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
+import { report } from "@/features/logger/report";
+
 import { requireClubAccess } from "../services/require-club-access";
 import { generateOpenInvite } from "./generate-open-invite";
 import { getInviteModel } from "../services/get-invite-model";
+
+vi.mock("@/features/logger/report", () => ({
+  report: {
+    event: vi.fn(),
+    anomaly: vi.fn(),
+  },
+}));
 
 vi.mock("node:crypto", async (importOriginal) => {
   const actual = await importOriginal<typeof import("node:crypto")>();
@@ -26,10 +35,14 @@ vi.mock("../services/get-invite-model", () => ({
 
 const requireClubAccessMock = vi.mocked(requireClubAccess);
 const getInviteModelMock = vi.mocked(getInviteModel);
+const reportEventMock = vi.mocked(report.event);
+const reportAnomalyMock = vi.mocked(report.anomaly);
 
 beforeEach(() => {
   requireClubAccessMock.mockReset();
   getInviteModelMock.mockReset();
+  reportEventMock.mockReset();
+  reportAnomalyMock.mockReset();
 });
 
 describe("generateOpenInvite", () => {
@@ -52,6 +65,10 @@ describe("generateOpenInvite", () => {
       reason: "forbidden",
     });
     expect(create).not.toHaveBeenCalled();
+    expect(reportAnomalyMock).toHaveBeenCalledWith("invite.forbidden", {
+      reason: "forbidden",
+      uid: "uid-1",
+    });
   });
 
   it("crea una invitación pendiente y devuelve la ruta", async () => {
@@ -82,5 +99,8 @@ describe("generateOpenInvite", () => {
         createdByUid: "admin-1",
       }),
     );
+    expect(reportEventMock).toHaveBeenCalledWith("invite.generated", {
+      createdByUid: "admin-1",
+    });
   });
 });

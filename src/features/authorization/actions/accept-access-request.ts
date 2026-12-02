@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 
 import { connectToMongodb } from "@/features/database-connection/connection/connect-to-mongodb";
+import { report } from "@/features/logger/report";
 
 import type { AccessRequestDocument, ClubAccessMutationResult } from "../types";
 import { ensureClubReaderGrant } from "../services/ensure-club-reader-grant";
@@ -20,12 +21,17 @@ export async function acceptAccessRequest(
   uid: string,
 ): Promise<ClubAccessMutationResult> {
   const access = await requireClubAccess("admin");
-  if (!access.ok)
+  if (!access.ok) {
+    report.anomaly("access.request.forbidden", {
+      reason: access.reason,
+      uid: access.reason === "forbidden" ? access.session.uid : undefined,
+    });
     return {
       ok: false,
       reason: access.reason,
       message: access.message,
     };
+  }
 
   await connectToMongodb();
   const model = getAccessRequestModel();
@@ -57,5 +63,6 @@ export async function acceptAccessRequest(
   revalidatePath(PETICIONES_PATH);
   revalidatePath(HOME_PATH);
   revalidatePath(MIEMBROS_PATH);
+  report.event("access.request.accepted", { uid: pending.uid });
   return { ok: true };
 }
