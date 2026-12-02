@@ -50,4 +50,25 @@ describe("emit", () => {
       },
     });
   });
+
+  it("incluye code y no serializa cause", () => {
+    const logSpy = vi.spyOn(console, "log").mockImplementation(() => {});
+    const cause = new Error("mongoose");
+    const failure = new Error("Falta MONGODB_URI.", { cause });
+    Object.assign(failure, { code: "mongodb.env" });
+
+    emit({ level: "error", error: failure });
+
+    const payload = JSON.parse(String(logSpy.mock.calls[0]?.[0])) as {
+      error: Record<string, unknown>;
+    };
+
+    expect(payload.error).toEqual({
+      name: "Error",
+      message: "Falta MONGODB_URI.",
+      stack: failure.stack,
+      code: "mongodb.env",
+    });
+    expect(payload.error).not.toHaveProperty("cause");
+  });
 });

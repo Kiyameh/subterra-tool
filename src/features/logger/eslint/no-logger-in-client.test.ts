@@ -20,12 +20,22 @@ describe("no-logger-in-client", () => {
           code: `"use server";\nimport { report } from "@/features/logger/report";\n`,
         },
         {
+          code: `"use server";\nimport { reportError } from "@/features/error-handling/reportError";\n`,
+        },
+        {
           code: `import { report } from "@/features/logger/report";\n`,
+        },
+        {
+          code: `import { reportError } from "@/features/error-handling/reportError";\n`,
         },
       ],
       invalid: [
         {
           code: `"use client";\nimport { report } from "@/features/logger/report";\n`,
+          errors: [{ messageId: "noLogger" }],
+        },
+        {
+          code: `"use client";\nimport { SubterraError } from "@/features/error-handling/SubterraError";\n`,
           errors: [{ messageId: "noLogger" }],
         },
       ],

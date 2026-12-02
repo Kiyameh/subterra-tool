@@ -13,6 +13,7 @@ interface SerializedError {
   name: string;
   message: string;
   stack?: string;
+  code?: string;
 }
 
 /**
@@ -33,12 +34,18 @@ export function emit(record: LogRecord): void {
 }
 
 function serializeUnknownError(error: unknown): SerializedError {
-  if (error instanceof Error)
-    return {
+  if (error instanceof Error) {
+    const serialized: SerializedError = {
       name: error.name,
       message: error.message,
       stack: error.stack,
     };
+
+    if ("code" in error && typeof error.code === "string")
+      serialized.code = error.code;
+
+    return serialized;
+  }
 
   return { name: "UnknownError", message: String(error) };
 }

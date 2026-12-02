@@ -1,18 +1,19 @@
-const LOGGER_IMPORT_PATTERN = /(?:^|\/)features\/logger(?:\/|$)/;
+const SERVER_ONLY_FEATURE_IMPORT_PATTERN =
+  /(?:^|\/)features\/(?:logger|error-handling)(?:\/|$)/;
 
 /**
- * @description Advierte si un módulo `"use client"` importa el logger de dominio.
+ * @description Advierte si un módulo `"use client"` importa logger o errores de sistema.
  */
 export const noLoggerInClientRule = {
   meta: {
     type: "problem",
     docs: {
       description:
-        "Los módulos use client no pueden usar el logger de dominio.",
+        "Los módulos use client no pueden usar el logger ni error-handling de sistema.",
     },
     messages: {
       noLogger:
-        'Un archivo "use client" no puede importar report.event / report.anomaly.',
+        'Un archivo "use client" no puede importar logger ni error-handling de sistema.',
     },
     schema: [],
   },
@@ -22,13 +23,13 @@ export const noLoggerInClientRule = {
     return {
       ImportDeclaration(node) {
         if (typeof node.source.value !== "string") return;
-        if (!LOGGER_IMPORT_PATTERN.test(node.source.value)) return;
+        if (!SERVER_ONLY_FEATURE_IMPORT_PATTERN.test(node.source.value)) return;
         context.report({ node, messageId: "noLogger" });
       },
       ImportExpression(node) {
         if (node.source.type !== "Literal") return;
         if (typeof node.source.value !== "string") return;
-        if (!LOGGER_IMPORT_PATTERN.test(node.source.value)) return;
+        if (!SERVER_ONLY_FEATURE_IMPORT_PATTERN.test(node.source.value)) return;
         context.report({ node, messageId: "noLogger" });
       },
     };
