@@ -1,5 +1,3 @@
-import type { FirebaseEnvError } from "./FirebaseEnvError";
-
 export interface SessionUser {
   uid: string;
   email: string | null;
@@ -16,7 +14,7 @@ export interface FirebaseWebEnv {
 }
 
 export type FirebaseWebEnvResult =
-  { ok: true; env: FirebaseWebEnv } | { ok: false; error: FirebaseEnvError };
+  { ok: true; env: FirebaseWebEnv } | { ok: false; error: Error };
 
 export interface FirebaseAdminEnv {
   projectId: string;

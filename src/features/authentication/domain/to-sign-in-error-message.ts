@@ -1,9 +1,9 @@
-import { FirebaseEnvError } from "../FirebaseEnvError";
-
 const CANCELLED_SIGN_IN_CODES = new Set([
   "auth/popup-closed-by-user",
   "auth/cancelled-popup-request",
 ]);
+
+const GENERIC_SIGN_IN_MESSAGE = "No se pudo iniciar sesión.";
 
 function firebaseErrorCode(error: unknown): string | null {
   if (typeof error !== "object" || error === null || !("code" in error))
@@ -13,11 +13,9 @@ function firebaseErrorCode(error: unknown): string | null {
 }
 
 /**
- * @description Traduce errores de Google / Firebase env a un mensaje para la UI.
+ * @description Traduce errores de Google / env web a un mensaje para la UI.
  */
 export function toSignInErrorMessage(error: unknown): string {
-  if (error instanceof FirebaseEnvError) return error.message;
-
   const code = firebaseErrorCode(error);
 
   if (code && CANCELLED_SIGN_IN_CODES.has(code))
@@ -29,5 +27,9 @@ export function toSignInErrorMessage(error: unknown): string {
   if (code === "auth/unauthorized-domain")
     return "Este dominio no está autorizado en Firebase.";
 
-  return "No se pudo iniciar sesión.";
+  if (code) return GENERIC_SIGN_IN_MESSAGE;
+
+  if (error instanceof Error && error.message.trim()) return error.message;
+
+  return GENERIC_SIGN_IN_MESSAGE;
 }

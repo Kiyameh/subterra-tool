@@ -2,7 +2,6 @@ import { formatZodIssueMessages, requiredEnvString } from "@/lib/env";
 import { z } from "zod";
 
 import type { FirebaseWebEnv, FirebaseWebEnvResult } from "../types";
-import { FirebaseEnvError } from "../FirebaseEnvError";
 
 const firebaseWebEnvSchema = z.object({
   NEXT_PUBLIC_FIREBASE_API_KEY: requiredEnvString(
@@ -35,7 +34,7 @@ export function parseFirebaseWebEnv(): FirebaseWebEnvResult {
   if (!parsed.success)
     return {
       ok: false,
-      error: new FirebaseEnvError(formatZodIssueMessages(parsed.error)),
+      error: new Error(formatZodIssueMessages(parsed.error)),
     };
 
   return {

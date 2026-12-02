@@ -1,11 +1,10 @@
 import { describe, expect, it } from "vitest";
 
-import { FirebaseEnvError } from "../FirebaseEnvError";
 import { toSignInErrorMessage } from "./to-sign-in-error-message";
 
 describe("toSignInErrorMessage", () => {
-  it("returns env messages and maps known Firebase codes", () => {
-    expect(toSignInErrorMessage(new FirebaseEnvError("Falta clave."))).toBe(
+  it("devuelve el mensaje de env y mapea códigos conocidos de Firebase", () => {
+    expect(toSignInErrorMessage(new Error("Falta clave."))).toBe(
       "Falta clave.",
     );
     expect(toSignInErrorMessage({ code: "auth/popup-closed-by-user" })).toBe(
@@ -17,8 +16,9 @@ describe("toSignInErrorMessage", () => {
     expect(toSignInErrorMessage({ code: "auth/unauthorized-domain" })).toBe(
       "Este dominio no está autorizado en Firebase.",
     );
-    expect(toSignInErrorMessage(new Error("boom"))).toBe(
+    expect(toSignInErrorMessage({ code: "auth/unknown" })).toBe(
       "No se pudo iniciar sesión.",
     );
+    expect(toSignInErrorMessage("nope")).toBe("No se pudo iniciar sesión.");
   });
 });

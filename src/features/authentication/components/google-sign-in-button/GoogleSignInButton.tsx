@@ -6,7 +6,6 @@ import { useId, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
-import { FirebaseEnvError } from "../../FirebaseEnvError";
 import { parseFirebaseWebEnv } from "../../services/firebase-web-env";
 import { signInWithGoogle } from "../../services/firebase-web-user";
 import { toSignInErrorMessage } from "../../domain/to-sign-in-error-message";
@@ -48,11 +47,7 @@ export function GoogleSignInButton({
 
       router.refresh();
     } catch (error: unknown) {
-      setErrorMessage(
-        error instanceof FirebaseEnvError
-          ? error.message
-          : toSignInErrorMessage(error),
-      );
+      setErrorMessage(toSignInErrorMessage(error));
     } finally {
       setIsBusy(false);
     }

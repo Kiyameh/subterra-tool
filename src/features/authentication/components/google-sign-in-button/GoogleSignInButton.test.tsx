@@ -52,7 +52,9 @@ describe("GoogleSignInButton", () => {
   it("muestra el error de Google sin console.error", async () => {
     const user = userEvent.setup();
     const errorSpy = vi.spyOn(console, "error").mockImplementation(() => {});
-    signInWithGoogleMock.mockRejectedValue(new Error("popup-closed"));
+    signInWithGoogleMock.mockRejectedValue({
+      code: "auth/popup-closed-by-user",
+    });
 
     render(<GoogleSignInButton />);
 

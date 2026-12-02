@@ -1,6 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { FirebaseEnvError } from "../FirebaseEnvError";
 import { getFirebaseWebEnv, parseFirebaseWebEnv } from "./firebase-web-env";
 
 afterEach(() => {
@@ -25,7 +24,7 @@ describe("parseFirebaseWebEnv", () => {
 
     expect(parsed.ok).toBe(false);
     if (parsed.ok) throw new Error("expected missing Firebase env");
-    expect(parsed.error).toBeInstanceOf(FirebaseEnvError);
+    expect(parsed.error).toBeInstanceOf(Error);
   });
 });
 
@@ -47,7 +46,7 @@ describe("getFirebaseWebEnv", () => {
     vi.stubEnv("NEXT_PUBLIC_FIREBASE_PROJECT_ID", "");
     vi.stubEnv("NEXT_PUBLIC_FIREBASE_APP_ID", "");
 
-    expect(() => getFirebaseWebEnv()).toThrow(FirebaseEnvError);
+    expect(() => getFirebaseWebEnv()).toThrow(Error);
     expect(() => getFirebaseWebEnv()).toThrow(/NEXT_PUBLIC_FIREBASE_API_KEY/);
     expect(() => getFirebaseWebEnv()).toThrow(
       /NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN/,
