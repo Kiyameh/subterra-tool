@@ -1,7 +1,9 @@
 import { formatZodIssueMessages, requiredEnvString } from "@/lib/env";
 import { z } from "zod";
 
-import { MongodbEnvError } from "../MongodbEnvError";
+import { SYSTEM_ERROR_CODES } from "@/features/error-handling/error-handling.config";
+import { SubterraError } from "@/features/error-handling/SubterraError";
+
 import type { MongodbEnv } from "../types";
 
 const MONGODB_URI_PATTERN = /^mongodb(\+srv)?:\/\//;
@@ -28,7 +30,9 @@ export function getMongodbEnv(): MongodbEnv {
   });
 
   if (!parsed.success)
-    throw new MongodbEnvError(formatZodIssueMessages(parsed.error));
+    throw new SubterraError(formatZodIssueMessages(parsed.error), {
+      code: SYSTEM_ERROR_CODES.mongodbEnv,
+    });
 
   return {
     uri: parsed.data.MONGODB_URI,

@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { MongodbEnvError } from "../MongodbEnvError";
+import { SubterraError } from "@/features/error-handling/SubterraError";
+
 import { getMongodbEnv } from "./get-mongodb-env";
 
 afterEach(() => {
@@ -22,7 +23,7 @@ describe("getMongodbEnv", () => {
     vi.stubEnv("MONGODB_URI", "");
     vi.stubEnv("MONGODB_DB", "");
 
-    expect(() => getMongodbEnv()).toThrow(MongodbEnvError);
+    expect(() => getMongodbEnv()).toThrow(SubterraError);
     expect(() => getMongodbEnv()).toThrow(/MONGODB_URI/);
     expect(() => getMongodbEnv()).toThrow(/MONGODB_DB/);
   });

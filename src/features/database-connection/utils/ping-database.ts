@@ -2,7 +2,9 @@
 
 import { requireClubAccess } from "@/features/authorization/services/require-club-access";
 
-import { MongodbEnvError } from "../MongodbEnvError";
+import { SYSTEM_ERROR_CODES } from "@/features/error-handling/error-handling.config";
+import { reportError } from "@/features/error-handling/reportError";
+
 import type { PingDatabaseState } from "../types";
 import { pingMongodb } from "./ping-mongodb";
 
@@ -23,11 +25,10 @@ export async function pingDatabase(
     const databaseName = await pingMongodb();
     return { status: "ok", databaseName };
   } catch (error: unknown) {
-    console.error("MongoDB ping failed:", error);
+    const reported = reportError(error);
 
-    if (error instanceof MongodbEnvError) {
-      return { status: "error", message: error.message };
-    }
+    if (reported.code === SYSTEM_ERROR_CODES.mongodbEnv)
+      return { status: "error", message: reported.message };
 
     return {
       status: "error",
