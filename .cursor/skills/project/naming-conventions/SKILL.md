@@ -34,7 +34,7 @@ Usar cuando se crean ficheros, variables, componentes, URLs o cualquier elemento
 
 ## PascalCase
 
-- Componentes React: archivo `SiteHeader.tsx` **dentro** de una carpeta kebab. Chrome: `src/components/<kebab>/`. UI de un módulo: `src/modules/<module>/components/<kebab>/`. Un componente custom = una carpeta. shadcn sigue en `src/components/ui/` (CLI). Sin barrels `index.ts` en módulos.
+- Componentes React: archivo `SiteHeader.tsx` **dentro** de una carpeta kebab. Chrome: `src/components/<kebab>/`. UI de un feature: `src/features/<feature>/components/<kebab>/`. Un componente custom = una carpeta. shadcn sigue en `src/components/ui/` (CLI). Sin barrels `index.ts` en features.
 - Clases de un módulo: archivo PascalCase con el **mismo nombre que la clase**, junto a `types.ts`.
 
 ## Tests
@@ -42,5 +42,5 @@ Usar cuando se crean ficheros, variables, componentes, URLs o cualquier elemento
 - Mismo nombre que el archivo cubierto, sufijo `.test.ts` / `.test.tsx`, **junto al código**.
 - Ejemplo: `src/lib/utils.ts` → `src/lib/utils.test.ts`.
 - Ejemplo componente: `src/components/app-shell/AppShell.tsx` → `src/components/app-shell/AppShell.test.tsx`.
-- Ejemplo módulo: `src/modules/<module>/functions/<file>.ts` → `src/modules/<module>/functions/<file>.test.ts` (misma carpeta, incluido si hay subcarpeta de tipología).
+- Ejemplo feature: `src/features/<feature>/services/<file>.ts` → `src/features/<feature>/services/<file>.test.ts` (misma carpeta de capa: `actions`, `services`, `domain` o `components`).
 - No uses `_mypage.test.ts` ni una carpeta `app/pages`.

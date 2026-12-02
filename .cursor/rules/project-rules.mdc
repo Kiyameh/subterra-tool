@@ -66,7 +66,14 @@ utils/checkSomething.test.ts
 ```
 
 - **shadcn** primitives stay in `src/components/ui/` as the CLI generates them. Do not wrap each `ui/*` file in its own folder.
-- **Lógic** lives under `functions/`, `utils/` or other folders. When in doubt, ASK. Group files by typology in subfolders when the set is large. Extract functions in other files when file grows to much. 
+- **Features** live under `src/features/<feature>/`. App chrome stays in `src/app/` and `src/components/`.
+- **authentication** and **authorization** layers:
+  - `actions/` — files with `"use server"` (Server Actions only)
+  - `services/` — obtención de datos y helpers `"server-only"` (no publicar como actions)
+  - `domain/` — transformaciones y helpers puros
+  - `components/` — UI del feature (una carpeta por componente)
+- **database-connection** layers: `connection/`, `components/`, `utils/`.
+- Extract functions into other files when a file grows too much. Group by typology in subfolders when the set is large.
 - **Types and classes:** domain types in `types.ts` at the scope root. Classes in a PascalCase file named after the class, next to `types.ts`.
 - **Constants:** named constants that are not local to one function live in a `*.config.ts` in the scope folder.
 
@@ -89,8 +96,8 @@ checkFirebaseService -> "Can be launched in server o client"
 
 ### Authentication and Security
 
-- **Authn:** Firebase Authentication + httpOnly session cookie (`src/modules/authentication`). Pages may read `getSessionUser`; mutations and data go through Server Actions that call `requireClubMember`.
-- **Authz:** membership and roles in this deployment's Mongo `members` collection (`src/modules/authorization`). Users absent from this database must not access club data.
+- **Authn:** Firebase Authentication + httpOnly session cookie (`src/features/authentication`). Pages may read `getSessionUser`; mutations go through Server Actions in `actions/`.
+- **Authz:** membership and roles in this deployment's Mongo `members` collection (`src/features/authorization`). Users absent from this database must not access club data. Guards use `requireClubAccess`.
 - **Explicit Error Handling:** Never swallow errors silently (e.g., empty `catch` blocks). Errors must be explicitly logged. If there is no context about this topic in the project, ask for it.
 - **No Hardcoded Secrets:** NEVER hardcode API URLs, tokens, passwords, or secret keys. Always assume the use of environment variables (e.g., `process.env`).
 
