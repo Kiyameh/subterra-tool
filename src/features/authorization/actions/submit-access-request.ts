@@ -2,6 +2,7 @@
 
 import { getSessionUser } from "@/features/authentication/services/get-session-user";
 import { connectToMongodb } from "@/features/database-connection/connection/connect-to-mongodb";
+import { reportError } from "@/features/error-handling/reportError";
 import { report } from "@/features/logger/report";
 
 import type { ClubAccessMutationResult } from "../types";
@@ -63,7 +64,7 @@ export async function submitAccessRequest(): Promise<ClubAccessMutationResult> {
       });
       return { ok: true };
     }
-    console.error("Failed to submit access request:", error);
+    reportError(error);
     return {
       ok: false,
       reason: "unknown",

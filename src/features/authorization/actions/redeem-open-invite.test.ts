@@ -1,12 +1,17 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { getSessionUser } from "@/features/authentication/services/get-session-user";
+import { reportError } from "@/features/error-handling/reportError";
 import { report } from "@/features/logger/report";
 
 import { ensureClubReaderGrant } from "../services/ensure-club-reader-grant";
 import { getInviteModel } from "../services/get-invite-model";
 import { hashInviteToken } from "../domain/hash-invite-token";
 import { redeemOpenInvite } from "./redeem-open-invite";
+
+vi.mock("@/features/error-handling/reportError", () => ({
+  reportError: vi.fn(),
+}));
 
 vi.mock("@/features/logger/report", () => ({
   report: {
@@ -47,6 +52,7 @@ const ensureClubReaderGrantMock = vi.mocked(ensureClubReaderGrant);
 const getInviteModelMock = vi.mocked(getInviteModel);
 const reportEventMock = vi.mocked(report.event);
 const reportAnomalyMock = vi.mocked(report.anomaly);
+const reportErrorMock = vi.mocked(reportError);
 
 const session = {
   uid: "uid-1",
@@ -70,6 +76,7 @@ beforeEach(() => {
   getInviteModelMock.mockReset();
   reportEventMock.mockReset();
   reportAnomalyMock.mockReset();
+  reportErrorMock.mockReset();
 });
 
 describe("redeemOpenInvite", () => {
@@ -176,10 +183,8 @@ describe("redeemOpenInvite", () => {
 
   it("devuelve la invitación a pending si el grant falla", async () => {
     getSessionUserMock.mockResolvedValue(session);
-    const errorSpy = vi.spyOn(console, "error").mockImplementation(() => {});
-    ensureClubReaderGrantMock.mockRejectedValue(
-      new Error("ClubMember validation failed"),
-    );
+    const failure = new Error("ClubMember validation failed");
+    ensureClubReaderGrantMock.mockRejectedValue(failure);
     const updateExec = vi.fn().mockResolvedValue({ modifiedCount: 1 });
     const { updateOne } = mockFindOneAndUpdate({
       tokenHash: hashInviteToken("token"),
@@ -208,6 +213,6 @@ describe("redeemOpenInvite", () => {
     );
     expect(updateExec).toHaveBeenCalled();
     expect(reportEventMock).not.toHaveBeenCalled();
-    errorSpy.mockRestore();
+    expect(reportErrorMock).toHaveBeenCalledWith(failure);
   });
 });

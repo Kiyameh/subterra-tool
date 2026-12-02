@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 
 import { getSessionUser } from "@/features/authentication/services/get-session-user";
 import { connectToMongodb } from "@/features/database-connection/connection/connect-to-mongodb";
+import { reportError } from "@/features/error-handling/reportError";
 import { report } from "@/features/logger/report";
 
 import { HOME_HREF } from "../authorization.config";
@@ -78,7 +79,7 @@ export async function redeemOpenInvite(
       displayName: session.displayName,
     });
   } catch (error: unknown) {
-    console.error("Failed to grant membership after invite redeem:", error);
+    reportError(error);
     await getInviteModel()
       .updateOne(
         {

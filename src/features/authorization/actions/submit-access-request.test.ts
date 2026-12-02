@@ -1,12 +1,17 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { getSessionUser } from "@/features/authentication/services/get-session-user";
+import { reportError } from "@/features/error-handling/reportError";
 import { report } from "@/features/logger/report";
 
 import { findMemberByUid } from "../services/find-member-by-uid";
 import { findPendingAccessRequestByUid } from "../services/find-pending-access-request-by-uid";
 import { getAccessRequestModel } from "../services/get-access-request-model";
 import { submitAccessRequest } from "./submit-access-request";
+
+vi.mock("@/features/error-handling/reportError", () => ({
+  reportError: vi.fn(),
+}));
 
 vi.mock("@/features/logger/report", () => ({
   report: {
@@ -50,6 +55,7 @@ const findPendingAccessRequestByUidMock = vi.mocked(
 const getAccessRequestModelMock = vi.mocked(getAccessRequestModel);
 const reportEventMock = vi.mocked(report.event);
 const reportAnomalyMock = vi.mocked(report.anomaly);
+const reportErrorMock = vi.mocked(reportError);
 
 const session = {
   uid: "uid-1",
@@ -64,6 +70,7 @@ beforeEach(() => {
   getAccessRequestModelMock.mockReset();
   reportEventMock.mockReset();
   reportAnomalyMock.mockReset();
+  reportErrorMock.mockReset();
 });
 
 describe("submitAccessRequest", () => {
@@ -162,5 +169,22 @@ describe("submitAccessRequest", () => {
       { uid: "uid-1", source: "duplicate_key" },
     );
     expect(reportEventMock).not.toHaveBeenCalled();
+    expect(reportErrorMock).not.toHaveBeenCalled();
+  });
+
+  it("reporta un fallo inesperado de persistencia", async () => {
+    getSessionUserMock.mockResolvedValue(session);
+    findMemberByUidMock.mockResolvedValue(null);
+    findPendingAccessRequestByUidMock.mockResolvedValue(null);
+    const failure = new Error("write failed");
+    const create = vi.fn().mockRejectedValue(failure);
+    getAccessRequestModelMock.mockReturnValue({ create } as never);
+
+    await expect(submitAccessRequest()).resolves.toMatchObject({
+      ok: false,
+      reason: "unknown",
+    });
+    expect(reportErrorMock).toHaveBeenCalledWith(failure);
+    expect(reportAnomalyMock).not.toHaveBeenCalled();
   });
 });
