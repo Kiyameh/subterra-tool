@@ -1,12 +1,27 @@
 import Link from "next/link";
 import { Suspense, type ReactNode } from "react";
 
-import { SessionControls } from "@/modules/authentication/components/session-controls/SessionControls";
-import { getSessionUser } from "@/modules/authentication/functions/session/get-session-user";
+import { SessionControls } from "@/features/authentication/components/session-controls/SessionControls";
+import { getSessionUser } from "@/features/authentication/services/get-session-user";
+import {
+  HOME_HREF,
+  MIEMBROS_HREF,
+  PETICIONES_HREF,
+} from "@/features/authorization/authorization.config";
+import { findMemberByUid } from "@/features/authorization/services/find-member-by-uid";
 
-const HOME_HREF = "/";
+interface SiteHeaderChromeProps {
+  sessionControls: ReactNode;
+  isAdmin: boolean;
+}
 
-function SiteHeaderChrome({ sessionControls }: { sessionControls: ReactNode }) {
+/**
+ * @description Marco visual de la cabecera; `isAdmin` controla los enlaces de administración.
+ */
+export function SiteHeaderChrome({
+  sessionControls,
+  isAdmin,
+}: SiteHeaderChromeProps) {
   return (
     <header className="border-border bg-card border-b">
       <div className="flex flex-wrap items-start gap-4 px-4 py-3">
@@ -21,12 +36,31 @@ function SiteHeaderChrome({ sessionControls }: { sessionControls: ReactNode }) {
             <li>
               <Link
                 href={HOME_HREF}
-                aria-current="page"
                 className="text-foreground text-sm font-medium"
               >
                 Inicio
               </Link>
             </li>
+            {isAdmin ? (
+              <>
+                <li>
+                  <Link
+                    href={PETICIONES_HREF}
+                    className="text-foreground text-sm font-medium"
+                  >
+                    Peticiones
+                  </Link>
+                </li>
+                <li>
+                  <Link
+                    href={MIEMBROS_HREF}
+                    className="text-foreground text-sm font-medium"
+                  >
+                    Miembros
+                  </Link>
+                </li>
+              </>
+            ) : null}
           </ul>
         </nav>
         {sessionControls}
@@ -37,29 +71,32 @@ function SiteHeaderChrome({ sessionControls }: { sessionControls: ReactNode }) {
 
 async function SiteHeaderSession() {
   const sessionUser = await getSessionUser();
-  return <SessionControls sessionUser={sessionUser} />;
+  const member = sessionUser ? await findMemberByUid(sessionUser.uid) : null;
+
+  return (
+    <SiteHeaderChrome
+      isAdmin={member?.role === "admin"}
+      sessionControls={<SessionControls sessionUser={sessionUser} />}
+    />
+  );
 }
+
+const sessionFallback = (
+  <SiteHeaderChrome
+    isAdmin={false}
+    sessionControls={
+      <p className="text-muted-foreground ml-auto text-sm" aria-live="polite">
+        Comprobando sesión…
+      </p>
+    }
+  />
+);
 
 /**
  * @description Cabecera persistente: marca, navegación principal e identidad de sesión de servidor.
  */
 export function SiteHeader() {
   return (
-    <SiteHeaderChrome
-      sessionControls={
-        <Suspense
-          fallback={
-            <p
-              className="text-muted-foreground ml-auto text-sm"
-              aria-live="polite"
-            >
-              Comprobando sesión…
-            </p>
-          }
-        >
-          <SiteHeaderSession />
-        </Suspense>
-      }
-    />
+    <Suspense fallback={sessionFallback}>{<SiteHeaderSession />}</Suspense>
   );
 }

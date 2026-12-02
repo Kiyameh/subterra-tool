@@ -1,30 +1,37 @@
 import { render, screen } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import { requireClubMember } from "@/modules/authorization/functions/require-club-member";
+import { requireClubAccess } from "@/features/authorization/services/require-club-access";
 
 import { HomeContent } from "./HomeContent";
 
-vi.mock("@/modules/authorization/functions/require-club-member", () => ({
-  requireClubMember: vi.fn(),
+vi.mock("@/features/authorization/services/require-club-access", () => ({
+  requireClubAccess: vi.fn(),
 }));
 
 vi.mock(
-  "@/modules/authentication/components/session-identify/SessionIdentify",
+  "@/features/authorization/services/find-pending-access-request-by-uid",
+  () => ({
+    findPendingAccessRequestByUid: vi.fn().mockResolvedValue(null),
+  }),
+);
+
+vi.mock(
+  "@/features/authentication/components/session-identify/SessionIdentify",
   () => ({
     SessionIdentify: () => <h1>Identificación</h1>,
   }),
 );
 
 vi.mock(
-  "@/modules/authorization/components/access-denied/AccessDenied",
+  "@/features/authorization/components/access-denied/AccessDenied",
   () => ({
     AccessDenied: () => <h1>Sin acceso</h1>,
   }),
 );
 
 vi.mock(
-  "@/modules/database/components/database-connection-check/DatabaseConnectionCheck",
+  "@/features/database-connection/components/database-connection-check/DatabaseConnectionCheck",
   () => ({
     DatabaseConnectionCheck: () => (
       <button type="button">Comprobar conexión</button>
@@ -32,15 +39,15 @@ vi.mock(
   }),
 );
 
-const requireClubMemberMock = vi.mocked(requireClubMember);
+const requireClubAccessMock = vi.mocked(requireClubAccess);
 
 beforeEach(() => {
-  requireClubMemberMock.mockReset();
+  requireClubAccessMock.mockReset();
 });
 
 describe("HomeContent", () => {
   it("shows identification without a server session", async () => {
-    requireClubMemberMock.mockResolvedValue({
+    requireClubAccessMock.mockResolvedValue({
       ok: false,
       reason: "unauthenticated",
       message: "Debes identificarte para continuar.",
@@ -57,7 +64,7 @@ describe("HomeContent", () => {
   });
 
   it("shows access denied when the session is not a club member", async () => {
-    requireClubMemberMock.mockResolvedValue({
+    requireClubAccessMock.mockResolvedValue({
       ok: false,
       reason: "forbidden",
       session: {
@@ -76,7 +83,7 @@ describe("HomeContent", () => {
   });
 
   it("shows the tool home for club members", async () => {
-    requireClubMemberMock.mockResolvedValue({
+    requireClubAccessMock.mockResolvedValue({
       ok: true,
       session: {
         uid: "uid-1",

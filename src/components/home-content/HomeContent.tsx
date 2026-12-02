@@ -1,18 +1,27 @@
-import { SessionIdentify } from "@/modules/authentication/components/session-identify/SessionIdentify";
-import { AccessDenied } from "@/modules/authorization/components/access-denied/AccessDenied";
-import { requireClubMember } from "@/modules/authorization/functions/require-club-member";
-import { DatabaseConnectionCheck } from "@/modules/database/components/database-connection-check/DatabaseConnectionCheck";
+import { SessionIdentify } from "@/features/authentication/components/session-identify/SessionIdentify";
+import { AccessDenied } from "@/features/authorization/components/access-denied/AccessDenied";
+import { findPendingAccessRequestByUid } from "@/features/authorization/services/find-pending-access-request-by-uid";
+import { requireClubAccess } from "@/features/authorization/services/require-club-access";
+import { DatabaseConnectionCheck } from "@/features/database-connection/components/database-connection-check/DatabaseConnectionCheck";
 
 /**
  * @description Contenido de Inicio según sesión de servidor y membresía local del club.
  */
 export async function HomeContent() {
-  const access = await requireClubMember();
+  const access = await requireClubAccess("member");
 
   if (!access.ok && access.reason === "unauthenticated")
     return <SessionIdentify />;
 
-  if (!access.ok) return <AccessDenied sessionUser={access.session} />;
+  if (!access.ok) {
+    const pending = await findPendingAccessRequestByUid(access.session.uid);
+    return (
+      <AccessDenied
+        sessionUser={access.session}
+        hasPendingRequest={pending !== null}
+      />
+    );
+  }
 
   return (
     <>
