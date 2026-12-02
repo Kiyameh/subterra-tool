@@ -2,6 +2,8 @@
 
 import { cookies } from "next/headers";
 
+import { report } from "@/features/logger/report";
+
 import { FirebaseAdminEnvError } from "../FirebaseAdminEnvError";
 import { getFirebaseAdminAuth } from "../services/get-firebase-admin-auth";
 import type { SessionActionResult } from "../types";
@@ -38,14 +40,17 @@ async function clearSessionCookie(): Promise<void> {
 export async function createSession(
   idToken: string,
 ): Promise<SessionActionResult> {
-  if (!idToken.trim())
+  if (!idToken.trim()) {
+    report.anomaly("auth.session.create_failed", { reason: "empty_token" });
     return { ok: false, message: "Falta el token de identificación." };
+  }
 
   try {
     const auth = getFirebaseAdminAuth();
     const decoded = await auth.verifyIdToken(idToken, true);
 
     if (!isRecentAuthTime(decoded.auth_time)) {
+      report.anomaly("auth.session.create_failed", { reason: "expired_token" });
       return {
         ok: false,
         message: "La identificación ha caducado. Vuelve a entrar con Google.",
@@ -56,6 +61,7 @@ export async function createSession(
       expiresIn: SESSION_COOKIE_MAX_AGE_MS,
     });
     await setSessionCookie(sessionCookie);
+    report.event("auth.session.created", { uid: decoded.uid });
     return { ok: true };
   } catch (error: unknown) {
     console.error("Failed to create session cookie:", error);
@@ -76,6 +82,7 @@ export async function createSession(
 export async function destroySession(): Promise<SessionActionResult> {
   try {
     await clearSessionCookie();
+    report.event("auth.session.destroyed", {});
     return { ok: true };
   } catch (error: unknown) {
     console.error("Failed to clear session cookie:", error);
