@@ -49,6 +49,20 @@ describe("GoogleSignInButton", () => {
     expect(refreshMock).toHaveBeenCalledOnce();
   });
 
+  it("muestra el error de Google sin console.error", async () => {
+    const user = userEvent.setup();
+    const errorSpy = vi.spyOn(console, "error").mockImplementation(() => {});
+    signInWithGoogleMock.mockRejectedValue(new Error("popup-closed"));
+
+    render(<GoogleSignInButton />);
+
+    await user.click(screen.getByRole("button", { name: "Entrar con Google" }));
+
+    expect(await screen.findByRole("alert")).toBeInTheDocument();
+    expect(errorSpy).not.toHaveBeenCalled();
+    errorSpy.mockRestore();
+  });
+
   it("announces a visible error when the server rejects the session", async () => {
     const user = userEvent.setup();
     signInWithGoogleMock.mockResolvedValue("id-token");

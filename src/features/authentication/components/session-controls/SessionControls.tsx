@@ -36,13 +36,12 @@ export function SessionControls({ sessionUser }: SessionControlsProps) {
 
       try {
         await signOutCurrentUser();
-      } catch (error: unknown) {
-        console.error("Client Firebase sign-out failed:", error);
+      } catch {
+        // La cookie de servidor ya se borró; el cliente de Firebase puede quedar sucio.
       }
 
       router.refresh();
-    } catch (error: unknown) {
-      console.error("Sign-out failed:", error);
+    } catch {
       setErrorMessage("No se pudo cerrar la sesión.");
     } finally {
       setIsBusy(false);

@@ -65,4 +65,27 @@ describe("SessionControls", () => {
     expect(signOutCurrentUserMock).toHaveBeenCalledOnce();
     expect(refreshMock).toHaveBeenCalledOnce();
   });
+
+  it("refresca aunque falle el sign-out de Firebase y no usa console.error", async () => {
+    const user = userEvent.setup();
+    const errorSpy = vi.spyOn(console, "error").mockImplementation(() => {});
+    destroySessionMock.mockResolvedValue({ ok: true });
+    signOutCurrentUserMock.mockRejectedValue(new Error("client sign-out"));
+
+    render(
+      <SessionControls
+        sessionUser={{
+          uid: "uid-1",
+          email: "ada@example.com",
+          displayName: "Ada",
+        }}
+      />,
+    );
+
+    await user.click(screen.getByRole("button", { name: "Salir" }));
+
+    expect(refreshMock).toHaveBeenCalledOnce();
+    expect(errorSpy).not.toHaveBeenCalled();
+    errorSpy.mockRestore();
+  });
 });

@@ -48,7 +48,6 @@ export function GoogleSignInButton({
 
       router.refresh();
     } catch (error: unknown) {
-      console.error("Google sign-in failed:", error);
       setErrorMessage(
         error instanceof FirebaseEnvError
           ? error.message
