@@ -2,9 +2,10 @@
 
 import { cookies } from "next/headers";
 
+import { SYSTEM_ERROR_CODES } from "@/features/error-handling/error-handling.config";
+import { reportError } from "@/features/error-handling/reportError";
 import { report } from "@/features/logger/report";
 
-import { FirebaseAdminEnvError } from "../FirebaseAdminEnvError";
 import { getFirebaseAdminAuth } from "../services/get-firebase-admin-auth";
 import type { SessionActionResult } from "../types";
 import {
@@ -64,10 +65,10 @@ export async function createSession(
     report.event("auth.session.created", { uid: decoded.uid });
     return { ok: true };
   } catch (error: unknown) {
-    console.error("Failed to create session cookie:", error);
+    const reported = reportError(error);
 
-    if (error instanceof FirebaseAdminEnvError)
-      return { ok: false, message: error.message };
+    if (reported.code === SYSTEM_ERROR_CODES.firebaseAdminEnv)
+      return { ok: false, message: reported.message };
 
     return {
       ok: false,
@@ -85,7 +86,7 @@ export async function destroySession(): Promise<SessionActionResult> {
     report.event("auth.session.destroyed", {});
     return { ok: true };
   } catch (error: unknown) {
-    console.error("Failed to clear session cookie:", error);
+    reportError(error);
     return { ok: false, message: "No se pudo cerrar la sesión." };
   }
 }

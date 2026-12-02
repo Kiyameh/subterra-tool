@@ -4,10 +4,13 @@ import { io } from "next/cache";
 import { cookies } from "next/headers";
 import { cache } from "react";
 
-import { FirebaseAdminEnvError } from "../FirebaseAdminEnvError";
-import { getFirebaseAdminAuth } from "./get-firebase-admin-auth";
+import { SYSTEM_ERROR_CODES } from "@/features/error-handling/error-handling.config";
+import { reportError } from "@/features/error-handling/reportError";
+import { SubterraError } from "@/features/error-handling/SubterraError";
+
 import type { SessionUser } from "../types";
 import { SESSION_COOKIE_NAME } from "../session.config";
+import { getFirebaseAdminAuth } from "./get-firebase-admin-auth";
 
 /**
  * @description Lee el usuario de la cookie de sesión, o null si no hay sesión válida.
@@ -36,10 +39,11 @@ const readSessionUser = cache(async (): Promise<SessionUser | null> => {
       displayName: decoded.name ?? null,
     };
   } catch (error: unknown) {
-    if (error instanceof FirebaseAdminEnvError) {
-      console.error("Firebase Admin env error while reading session:", error);
-      return null;
-    }
+    if (
+      error instanceof SubterraError &&
+      error.code === SYSTEM_ERROR_CODES.firebaseAdminEnv
+    )
+      reportError(error);
 
     return null;
   }

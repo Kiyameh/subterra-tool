@@ -1,8 +1,10 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
+import { SYSTEM_ERROR_CODES } from "@/features/error-handling/error-handling.config";
+import { reportError } from "@/features/error-handling/reportError";
+import { SubterraError } from "@/features/error-handling/SubterraError";
 import { report } from "@/features/logger/report";
 
-import { FirebaseAdminEnvError } from "../FirebaseAdminEnvError";
 import { createSession, destroySession } from "./session";
 
 const getFirebaseAdminAuthMock = vi.hoisted(() => vi.fn());
@@ -10,6 +12,10 @@ const cookieStore = {
   set: vi.fn(),
   delete: vi.fn(),
 };
+
+vi.mock("@/features/error-handling/reportError", () => ({
+  reportError: vi.fn(),
+}));
 
 vi.mock("@/features/logger/report", () => ({
   report: {
@@ -30,6 +36,7 @@ const verifyIdTokenMock = vi.fn();
 const createSessionCookieMock = vi.fn();
 const reportEventMock = vi.mocked(report.event);
 const reportAnomalyMock = vi.mocked(report.anomaly);
+const reportErrorMock = vi.mocked(reportError);
 
 beforeEach(() => {
   getFirebaseAdminAuthMock.mockReset();
@@ -39,6 +46,7 @@ beforeEach(() => {
   createSessionCookieMock.mockReset();
   reportEventMock.mockReset();
   reportAnomalyMock.mockReset();
+  reportErrorMock.mockReset();
   getFirebaseAdminAuthMock.mockReturnValue({
     verifyIdToken: verifyIdTokenMock,
     createSessionCookie: createSessionCookieMock,
@@ -103,18 +111,18 @@ describe("createSession", () => {
   });
 
   it("returns Admin env failures without swallowing them", async () => {
-    const errorSpy = vi.spyOn(console, "error").mockImplementation(() => {});
-    verifyIdTokenMock.mockRejectedValue(
-      new FirebaseAdminEnvError("Falta FIREBASE_PRIVATE_KEY."),
-    );
+    const envError = new SubterraError("Falta FIREBASE_PRIVATE_KEY.", {
+      code: SYSTEM_ERROR_CODES.firebaseAdminEnv,
+    });
+    verifyIdTokenMock.mockRejectedValue(envError);
+    reportErrorMock.mockReturnValue(envError);
 
     await expect(createSession("id-token")).resolves.toEqual({
       ok: false,
       message: "Falta FIREBASE_PRIVATE_KEY.",
     });
-    expect(errorSpy).toHaveBeenCalled();
+    expect(reportErrorMock).toHaveBeenCalledWith(envError);
     expect(reportAnomalyMock).not.toHaveBeenCalled();
-    errorSpy.mockRestore();
   });
 });
 
@@ -126,17 +134,17 @@ describe("destroySession", () => {
   });
 
   it("no registra anomaly si falla el borrado de cookie", async () => {
-    const errorSpy = vi.spyOn(console, "error").mockImplementation(() => {});
+    const failure = new Error("cookie store");
     cookieStore.delete.mockImplementation(() => {
-      throw new Error("cookie store");
+      throw failure;
     });
+    reportErrorMock.mockReturnValue(new SubterraError(failure.message));
 
     await expect(destroySession()).resolves.toEqual({
       ok: false,
       message: "No se pudo cerrar la sesión.",
     });
     expect(reportAnomalyMock).not.toHaveBeenCalled();
-    expect(errorSpy).toHaveBeenCalled();
-    errorSpy.mockRestore();
+    expect(reportErrorMock).toHaveBeenCalledWith(failure);
   });
 });

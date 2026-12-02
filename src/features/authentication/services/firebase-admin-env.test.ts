@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { FirebaseAdminEnvError } from "../FirebaseAdminEnvError";
+import { SubterraError } from "@/features/error-handling/SubterraError";
+
 import { getFirebaseAdminEnv } from "./firebase-admin-env";
 
 afterEach(() => {
@@ -33,7 +34,7 @@ describe("getFirebaseAdminEnv", () => {
     vi.stubEnv("FIREBASE_CLIENT_EMAIL", "");
     vi.stubEnv("FIREBASE_PRIVATE_KEY", "");
 
-    expect(() => getFirebaseAdminEnv()).toThrow(FirebaseAdminEnvError);
+    expect(() => getFirebaseAdminEnv()).toThrow(SubterraError);
     expect(() => getFirebaseAdminEnv()).toThrow(/Falta FIREBASE_PROJECT_ID/);
   });
 });

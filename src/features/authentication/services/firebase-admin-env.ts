@@ -3,7 +3,9 @@ import "server-only";
 import { formatZodIssueMessages, requiredEnvString } from "@/lib/env";
 import { z } from "zod";
 
-import { FirebaseAdminEnvError } from "../FirebaseAdminEnvError";
+import { SYSTEM_ERROR_CODES } from "@/features/error-handling/error-handling.config";
+import { SubterraError } from "@/features/error-handling/SubterraError";
+
 import type { FirebaseAdminEnv } from "../types";
 
 const firebaseAdminEnvSchema = z.object({
@@ -27,7 +29,9 @@ export function getFirebaseAdminEnv(): FirebaseAdminEnv {
   });
 
   if (!parsed.success)
-    throw new FirebaseAdminEnvError(formatZodIssueMessages(parsed.error));
+    throw new SubterraError(formatZodIssueMessages(parsed.error), {
+      code: SYSTEM_ERROR_CODES.firebaseAdminEnv,
+    });
 
   return {
     projectId: parsed.data.FIREBASE_PROJECT_ID,
